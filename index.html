@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swat LifeSaver — Emergency Blood Donor & SOS Directory</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font & Noto Nastaliq Urdu Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gulzar&family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Load FontAwesome for crisp medical & location icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- PWA Mobile Home-Screen App Metadata -->
+  <meta name="theme-color" content="#be123c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Swat LifeSaver" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Crisp, well-spaced Urdu Nastaliq calligraphy rules to prevent vertical overlap */
+    html[lang="ur"] body {
+      font-family: 'Noto Nastaliq Urdu', 'Gulzar', serif;
+      line-height: 2.35;
+      letter-spacing: 0;
+      word-spacing: 2px;
+    }
+    html[lang="ur"] h1,
+    html[lang="ur"] h2,
+    html[lang="ur"] h3,
+    html[lang="ur"] h4 {
+      line-height: 2.45;
+      padding-top: 0.25rem;
+      padding-bottom: 0.35rem;
+    }
+    html[lang="ur"] p,
+    html[lang="ur"] label,
+    html[lang="ur"] span {
+      line-height: 2.25;
+    }
+    html[lang="ur"] input,
+    html[lang="ur"] select,
+    html[lang="ur"] button,
+    html[lang="ur"] a {
+      line-height: 2.15;
+    }
+    html[lang="ur"] [dir="ltr"] {
+      font-family: 'Inter', sans-serif;
+      line-height: 1.4;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-poster-card, #printable-poster-card * {
+        visibility: visible;
+      }
+      #printable-poster-card {
+        position: fixed;
+        inset: 16px;
+        margin: auto;
+        max-width: 480px;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Free Tier Traffic Guard Overlay (Pauses new users automatically if concurrent free limit is reached) -->
+  <div id="free-tier-guard-overlay" class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-50 hidden items-center justify-center p-4 text-center">
+    <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-rose-200 space-y-5">
+      <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-3xl">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">مفت صارفین کی حد مکمل ہو گئی ہے / Free Traffic Limit Reached</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          یہ ایپ 100% مفت رکھنے کے لیے ایک وقت میں محدود صارفین کی اجازت ہے۔ براہ کرم تھوڑی دیر انتظار کریں، جیسے ہی فری لیمیٹ بحال ہوگی ایپ خود بخود کھل جائے گی۔
+        </p>
+        <p class="text-xs text-slate-500">
+          To keep this service 100% free with zero charges, access is temporarily paused while concurrent traffic is high. Access will resume automatically in <strong id="guard-countdown" class="text-rose-600">30s</strong>.
+        </p>
+      </div>
+      <div class="pt-2 border-t border-slate-100 space-y-2.5">
+        <a href="tel:1122" class="w-full py-3 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition">
+          <i class="fa-solid fa-phone"></i>
+          <span>ایمرجنسی ریسکیو 1122 پر کال کریں / Call Rescue 1122</span>
+        </a>
+        <button type="button" onclick="checkFreeTierCapacity(true)" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+          دوبارہ چیک کریں / Retry Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Emergency Alert Bar -->
+  <div class="bg-rose-700 text-white text-xs sm:text-sm py-2 px-4">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-medium">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+        </span>
+        <span data-i18n="topBanner">Community Blood Donor Directory • Supporting Families Near Swat Hospitals</span>
+      </div>
+      <div class="flex items-center gap-3 text-rose-100">
+        <span><span data-i18n="rescueLabel">Public Emergency Helpline (Rescue 1122):</span> <strong class="text-white">1122</strong></span>
+        <span class="hidden sm:inline">|</span>
+        <span class="hidden sm:inline" data-i18n="dispatch247">Community Volunteer Board</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 to-red-700 text-white flex items-center justify-center shadow-md shadow-rose-200">
+          <i class="fa-solid fa-droplet text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none">
+            <span data-i18n="brandMain">Swat</span> <span class="text-rose-600" data-i18n="brandAccent">LifeSaver</span>
+          </h1>
+          <p class="text-xs text-slate-500 mt-1 font-medium" data-i18n="brandSub">Emergency Blood Donor & SOS Directory</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Language Toggle & Navigation Tabs -->
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
+        <button
+          type="button"
+          onclick="openCloudSyncModal()"
+          id="cloud-sync-btn"
+          class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow-xs"
+          title="Live Cloud Sync & Backup / لائیو ڈیٹا سنک"
+        >
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span data-i18n="cloudSyncBtn">Cloud Sync</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openQrPosterModal()"
+          class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow-xs"
+          title="Hospital QR Poster / ہسپتال پوسٹر"
+        >
+          <i class="fa-solid fa-qrcode"></i>
+          <span data-i18n="qrPosterBtn">Hospital QR</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="promptInstallApp()"
+          id="install-app-btn"
+          class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow-xs"
+          title="Install on Phone Home Screen / موبائل اسکرین پر محفوظ کریں"
+        >
+          <i class="fa-solid fa-mobile-screen-button text-rose-400"></i>
+          <span data-i18n="installAppBtn">Install App</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="toggleLanguage()"
+          id="lang-toggle-btn"
+          class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-xs"
+          title="Switch Language / زبان تبدیل کریں"
+        >
+          <i class="fa-solid fa-language text-base"></i>
+          <span id="lang-toggle-label">اردو</span>
+        </button>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 p-1.5 rounded-2xl flex-1 sm:flex-initial justify-between sm:justify-start">
+          <button onclick="switchTab('find')" id="tab-find" class="tab-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-rose-600 shadow-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span data-i18n="tabFind">Find Donors</span>
+          </button>
+          <button onclick="switchTab('register')" id="tab-register" class="tab-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-hand-holding-medical"></i>
+            <span data-i18n="tabRegister">Register Donor</span>
+          </button>
+          <button onclick="switchTab('sos')" id="tab-sos" class="tab-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 relative">
+            <i class="fa-solid fa-truck-medical text-rose-600"></i>
+            <span data-i18n="tabSos">Urgent Requests</span>
+            <span id="sos-badge" class="bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">3</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Quick Stats & Swat Coverage Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-users text-lg"></i>
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs text-slate-500 font-medium" data-i18n="statTotal">Registered Donors</p>
+          <p id="stat-total-donors" class="text-xl font-extrabold text-slate-900 pt-0.5">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-circle-check text-lg"></i>
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs text-slate-500 font-medium" data-i18n="statReady">Ready Now</p>
+          <p id="stat-available-donors" class="text-xl font-extrabold text-emerald-600 pt-0.5">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-location-dot text-lg"></i>
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs text-slate-500 font-medium" data-i18n="statTehsils">Swat Tehsils</p>
+          <p class="text-xl font-extrabold text-slate-900 pt-0.5" data-i18n="statAreasVal">8 Areas</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-heart-pulse text-lg"></i>
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs text-slate-500 font-medium" data-i18n="statSos">Active SOS Alerts</p>
+          <p id="stat-sos-count" class="text-xl font-extrabold text-rose-600 pt-0.5">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: FIND EMERGENCY BLOOD DONORS -->
+    <section id="view-find" class="space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
+          <div class="space-y-1.5">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900" data-i18n="findTitle">Find Emergency Blood Donors in Swat</h2>
+            <p class="text-xs sm:text-sm text-slate-500" data-i18n="findSubtitle">Select the required blood group and nearest town/tehsil for instant contact.</p>
+          </div>
+          <button onclick="resetFilters()" class="self-start sm:self-auto text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3.5 py-2 rounded-xl transition shrink-0">
+            <i class="fa-solid fa-rotate-left mx-1"></i> <span data-i18n="resetFilters">Reset Filters</span>
+          </button>
+        </div>
+
+        <div class="mb-6">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3" data-i18n="step1Blood">1. Select Blood Group</label>
+          <div id="blood-group-pills" class="grid grid-cols-5 sm:grid-cols-9 gap-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="filter-area" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2" data-i18n="step2Area">2. Town / Tehsil in Swat</label>
+            <div class="relative">
+              <i class="fa-solid fa-map-pin absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <select id="filter-area" onchange="renderDonors()" class="w-full ps-9 pe-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition">
+                <option value="ALL" data-i18n="allAreas">All Swat Valley Areas</option>
+                <option value="Mingora">Mingora / مینگورہ</option>
+                <option value="Saidu Sharif">Saidu Sharif / سیدو شریف</option>
+                <option value="Kabal">Kabal / کبل</option>
+                <option value="Matta">Matta / مٹہ</option>
+                <option value="Khwazakhela">Khwazakhela / خوازہ خیلہ</option>
+                <option value="Barikot">Barikot / بریکوٹ</option>
+                <option value="Charbagh">Charbagh / چارباغ</option>
+                <option value="Bahrain & Kalam">Bahrain & Kalam / بحرین و کالام</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="filter-search" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2" data-i18n="step3Search">3. Search Name or Village</label>
+            <div class="relative">
+              <i class="fa-solid fa-search absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input type="text" id="filter-search" oninput="renderDonors()" placeholder="e.g., Gulkada, Kanju, Rahim..." class="w-full ps-9 pe-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition" />
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-end gap-2.5">
+            <label class="w-full flex items-center justify-between gap-3 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100/70 transition select-none">
+              <span class="text-xs sm:text-sm font-semibold text-slate-700" data-i18n="availOnly">Available Donors Only</span>
+              <input type="checkbox" id="filter-available" checked onchange="renderDonors()" class="w-4 h-4 accent-rose-600 rounded cursor-pointer" />
+            </label>
+            <label class="w-full flex items-center justify-between gap-3 px-4 py-2.5 bg-emerald-50/70 border border-emerald-200/80 rounded-xl cursor-pointer hover:bg-emerald-50 transition select-none">
+              <span class="text-xs sm:text-sm font-semibold text-emerald-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span data-i18n="verifiedOnly">Verified Repeat Donors (3+)</span>
+              </span>
+              <input type="checkbox" id="filter-verified" onchange="renderDonors()" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <h3 id="results-count-label" class="text-sm font-bold text-slate-700">Showing available donors</h3>
+        <span class="text-xs text-slate-500"><i class="fa-solid fa-shield-heart text-emerald-600 mx-1"></i><span data-i18n="verifiedVolunteers">Auto 90-Day Cooldown & Community Verified</span></span>
+      </div>
+
+      <div id="donors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW 2: REGISTER AS A BLOOD DONOR -->
+    <section id="view-register" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center gap-3.5 mb-6 pb-5 border-b border-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-heart-circle-plus text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900" data-i18n="regTitle">Become a Swat Blood Donor</h2>
+            <p class="text-xs sm:text-sm text-slate-500" data-i18n="regSubtitle">Your single donation can save up to 3 lives in Swat hospitals.</p>
+          </div>
+        </div>
+
+        <form id="donor-register-form" onsubmit="handleDonorRegistration(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="regNameLabel">Full Name *</label>
+              <input type="text" id="reg-name" required placeholder="e.g., Muhammad Tariq" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="regBloodLabel">Blood Group *</label>
+              <select id="reg-blood" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white">
+                <option value="" data-i18n="selectBloodOpt">Select Blood Group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O- (Universal Donor)</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="regPhoneLabel">Mobile / WhatsApp Number *</label>
+              <input type="tel" id="reg-phone" required placeholder="e.g., 0345-9123456" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="regAreaLabel">Tehsil / Main Town *</label>
+              <select id="reg-area" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white">
+                <option value="Mingora">Mingora / مینگورہ</option>
+                <option value="Saidu Sharif">Saidu Sharif / سیدو شریف</option>
+                <option value="Kabal">Kabal / کبل</option>
+                <option value="Matta">Matta / مٹہ</option>
+                <option value="Khwazakhela">Khwazakhela / خوازہ خیلہ</option>
+                <option value="Barikot">Barikot / بریکوٹ</option>
+                <option value="Charbagh">Charbagh / چارباغ</option>
+                <option value="Bahrain & Kalam">Bahrain & Kalam / بحرین و کالام</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="regLocalityLabel">Neighborhood / Village *</label>
+              <input type="text" id="reg-locality" required placeholder="e.g., Rahimabad, Kanju, Gulkada" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="regAgeLabel">Age (18 - 60) *</label>
+              <input type="number" id="reg-age" min="18" max="60" value="25" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="regStatusLabel">Last Donation Status</label>
+            <select id="reg-status" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white">
+              <option value="available" data-i18n="statusAvailOpt">Available Now (Haven't donated in last 3 months)</option>
+              <option value="cooldown" data-i18n="statusCoolOpt">Recently Donated (Available after recovery)</option>
+            </select>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-800 flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 text-sm"></i>
+            <p data-i18n="regDisclaimer">By registering, you agree to let patients and families in Swat contact you during medical emergencies. Never demand or accept money for blood donation.</p>
+          </div>
+
+          <label class="flex items-start gap-2.5 p-3.5 bg-slate-50 border border-slate-200 rounded-2xl cursor-pointer hover:bg-slate-100/70 transition">
+            <input type="checkbox" id="reg-legal-consent" required class="mt-1 w-4 h-4 accent-rose-600 rounded cursor-pointer shrink-0" />
+            <span class="text-xs text-slate-700 leading-relaxed" data-i18n="regConsentCheck">
+              I confirm that I am 18–60 years old, healthy, sharing my phone/WhatsApp number voluntarily by my own responsibility, and understand that developer Sayed Qais Shah provides this directory free of cost with no medical or legal liability.
+            </span>
+          </label>
+
+          <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-700 hover:to-red-800 text-white font-bold rounded-2xl shadow-lg shadow-rose-200 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+            <i class="fa-solid fa-check-circle"></i>
+            <span data-i18n="regSubmitBtn">Complete Donor Registration</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: URGENT HOSPITAL SOS REQUESTS -->
+    <section id="view-sos" class="hidden space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-rose-200 shadow-sm">
+            <div class="flex items-center gap-2.5 text-rose-600 font-extrabold text-base mb-1">
+              <i class="fa-solid fa-tower-broadcast"></i>
+              <h3 data-i18n="sosFormTitle">Broadcast Emergency Need</h3>
+            </div>
+            <p class="text-xs text-slate-500 mb-4" data-i18n="sosFormSub">Post an urgent hospital blood appeal for Swat volunteers to see immediately.</p>
+
+            <form id="sos-form" onsubmit="handleSosSubmit(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="sosPatientLabel">Patient / Attendant Name *</label>
+                <input type="text" id="sos-patient" required placeholder="e.g., Attendant: Bilal Ahmad" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="sosBloodLabel">Blood Needed *</label>
+                  <select id="sos-blood" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    <option value="O-">O-</option>
+                    <option value="O+">O+</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="sosUnitsLabel">Bags / Units *</label>
+                  <input type="number" id="sos-units" min="1" max="10" value="2" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="sosHospitalLabel">Hospital in Swat *</label>
+                <select id="sos-hospital" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                  <option value="Saidu Group of Teaching Hospitals (SGTH)">Saidu Group of Teaching Hospitals (SGTH)</option>
+                  <option value="Swat Medical Complex, Mingora">Swat Medical Complex, Mingora</option>
+                  <option value="THQ Hospital Kabal">THQ Hospital Kabal</option>
+                  <option value="THQ Hospital Matta">THQ Hospital Matta</option>
+                  <option value="THQ Hospital Khwazakhela">THQ Hospital Khwazakhela</option>
+                  <option value="Civil Hospital Barikot">Civil Hospital Barikot</option>
+                  <option value="Civil Hospital Bahrain">Civil Hospital Bahrain</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="sosPhoneLabel">Emergency Contact Number *</label>
+                <input type="tel" id="sos-phone" required placeholder="e.g., 0300-5544332" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="sosNoteLabel">Case Note</label>
+                <input type="text" id="sos-note" placeholder="e.g., Urgent surgery in Surgical Ward B" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              </div>
+
+              <button type="submit" class="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-md shadow-rose-200 transition text-sm flex items-center justify-center gap-2">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span data-i18n="sosSubmitBtn">Post Urgent Appeal</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900" data-i18n="sosFeedTitle">Active Emergency Blood Appeals</h2>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700" data-i18n="sosLiveBadge">24h Auto-Verified Feed</span>
+          </div>
+          <div id="sos-feed" class="space-y-3.5"></div>
+        </div>
+      </div>
+
+      <!-- Existing Swat WhatsApp Donor Groups -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-200/80 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-[#25D366]/15 text-[#1ea851] flex items-center justify-center shrink-0">
+              <i class="fa-brands fa-whatsapp text-2xl"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900" data-i18n="waGroupsTitle">Existing Swat Blood Donor WhatsApp Groups</h3>
+              <p class="text-xs sm:text-sm text-slate-500" data-i18n="waGroupsSub">Connect with active volunteer blood societies already working across Swat Valley or add a WhatsApp group link below.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="toggleAddGroupForm()"
+            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition shrink-0"
+          >
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="waAddGroupBtn">Add WhatsApp Group</span>
+          </button>
+        </div>
+
+        <form id="add-wa-group-form" onsubmit="handleAddWaGroup(event)" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
+          <p class="text-xs font-bold text-emerald-900" data-i18n="waFormHeading">Register an Active Swat Blood WhatsApp Group</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="waGroupNameLbl">Group / Society Name *</label>
+              <input type="text" id="wa-group-name" required placeholder="e.g., Swat Youth Blood Society" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="waGroupAreaLbl">Area / Tehsil *</label>
+              <select id="wa-group-area" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="All Swat Valley">All Swat Valley / پوری وادی سوات</option>
+                <option value="Mingora & Saidu Sharif">Mingora & Saidu Sharif</option>
+                <option value="Kabal">Kabal / کبل</option>
+                <option value="Matta">Matta / مٹہ</option>
+                <option value="Khwazakhela">Khwazakhela / خوازہ خیلہ</option>
+                <option value="Barikot">Barikot / بریکوٹ</option>
+                <option value="Charbagh">Charbagh / چارباغ</option>
+                <option value="Bahrain & Kalam">Bahrain & Kalam</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="waGroupLinkLbl">WhatsApp Invite Link (Optional)</label>
+              <input type="url" id="wa-group-link" placeholder="https://chat.whatsapp.com/..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="waGroupAdminLbl">Admin WhatsApp No. *</label>
+              <input type="tel" id="wa-group-admin" required placeholder="e.g., 0345-9000000" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="toggleAddGroupForm()" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50" data-i18n="btnCancel">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold" data-i18n="waSaveGroupBtn">Save Group to Directory</button>
+          </div>
+        </form>
+
+        <div id="wa-groups-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 end-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Donor Quick Contact Modal -->
+  <div id="contact-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+      <div class="flex items-start justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div id="modal-blood-badge" class="w-14 h-14 rounded-2xl bg-rose-600 text-white font-black text-xl flex items-center justify-center shadow-md shadow-rose-200">
+            O+
+          </div>
+          <div>
+            <h3 id="modal-donor-name" class="text-lg font-extrabold text-slate-900">Donor Name</h3>
+            <p id="modal-donor-location" class="text-xs text-slate-500 font-medium flex items-center gap-1 mt-0.5">
+              <i class="fa-solid fa-location-dot text-rose-500"></i> Location
+            </p>
+          </div>
+        </div>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-4 mb-5 border border-slate-200/70 space-y-2 text-sm">
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modalPhoneLabel">Phone / WhatsApp:</span>
+          <span id="modal-donor-phone" dir="ltr" class="font-bold text-slate-900">0300-0000000</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modalStatusLabel">Status:</span>
+          <span id="modal-donor-status" class="font-semibold text-emerald-600">Available Now</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modalAgeLabel">Donor Age:</span>
+          <span id="modal-donor-age" class="font-semibold text-slate-800">26 yrs</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modalLastDonatedLabel">Last Donation:</span>
+          <span id="modal-donor-last-donated" class="font-semibold text-slate-800">—</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <a id="modal-call-btn" href="#" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+          <i class="fa-solid fa-phone"></i> <span data-i18n="btnCallNow">Call Now</span>
+        </a>
+        <a id="modal-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+          <i class="fa-brands fa-whatsapp text-sm"></i> <span data-i18n="btnWhatsapp">WhatsApp</span>
+        </a>
+        <button onclick="copyDonorNumber()" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+          <i class="fa-regular fa-copy"></i> <span data-i18n="btnCopy">Copy No.</span>
+        </button>
+      </div>
+
+      <button id="modal-mark-donated-btn" type="button" onclick="recordDonorDonation()" class="mt-3 w-full py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+        <i class="fa-solid fa-heart-circle-check"></i>
+        <span data-i18n="btnLogDonation">Mark Donated Today (Start 90-Day Cooldown)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Free Cloud Sync & Community Backup Modal -->
+  <div id="cloud-sync-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900" data-i18n="syncModalTitle">Free Live Cloud Sync & Backup</h3>
+            <p class="text-xs text-slate-500" data-i18n="syncModalSub">Sync Swat donors & SOS appeals across all phones for $0 using Supabase Free Tier.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCloudSyncModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="sync-mode-banner" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
+        <span id="sync-mode-text" class="font-semibold">Mode: Local Device Storage (Connect free Supabase URL below for Valley-wide live sync)</span>
+      </div>
+
+      <form onsubmit="saveCloudConfig(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="supaUrlLbl">Free Supabase Project URL</label>
+          <input type="url" id="supa-url-input" placeholder="https://your-project-id.supabase.co" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="supaKeyLbl">Supabase Public Anon Key</label>
+          <input type="text" id="supa-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-plug"></i> <span data-i18n="btnConnectSync">Connect & Sync Now</span>
+          </button>
+          <button type="button" onclick="disconnectCloudSync()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+            <span data-i18n="btnLocalOnly">Local Only</span>
+          </button>
+        </div>
+      </form>
+
+      <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-600">
+        <summary class="font-bold text-slate-800 cursor-pointer" data-i18n="sqlSetupTitle">1-Step Free Supabase Table SQL (Click to view)</summary>
+        <pre dir="ltr" class="mt-2 p-2.5 bg-slate-900 text-emerald-300 rounded-xl overflow-x-auto text-[11px] leading-relaxed">create table swat_lifesaver_store (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table swat_lifesaver_store enable row level security;
+create policy "Public read write" on swat_lifesaver_store for all using (true) with check (true);</pre>
+      </details>
+
+      <div class="pt-2 border-t border-slate-100 space-y-2">
+        <p class="text-xs font-bold text-slate-700" data-i18n="offlineBackupTitle">Instant Offline / WhatsApp Data Backup</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="exportBackupJson()" class="py-2 px-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-download"></i> <span data-i18n="btnExportBackup">Export Backup File</span>
+          </button>
+          <label class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-upload"></i> <span data-i18n="btnImportBackup">Import Backup File</span>
+            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Swat Hospital QR Poster Modal -->
+  <div id="qr-poster-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200" data-i18n="posterTag">Free Hospital & Mosque Poster</span>
+        <button type="button" onclick="closeQrPosterModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="printable-poster-card" class="border-2 border-rose-600 rounded-3xl p-5 bg-gradient-to-b from-rose-50/70 to-white space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center mx-auto shadow-md shadow-rose-200">
+          <i class="fa-solid fa-droplet text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-black text-slate-900">Swat LifeSaver • سوات لائف سیور</h3>
+        <p class="text-xs font-bold text-rose-700">Emergency Blood Donor Directory for Swat Valley</p>
+        <p class="text-xs text-slate-600">سوات کے ہسپتالوں میں ایمرجنسی خون کے عطیہ دہندگان تلاش کرنے یا رجسٹر ہونے کے لیے کیو آر کوڈ اسکین کریں</p>
+
+        <div class="bg-white p-3 rounded-2xl border border-slate-200 inline-block shadow-xs">
+          <img id="hospital-qr-img" src="" alt="Swat LifeSaver QR Code" class="w-40 h-40 mx-auto" />
+        </div>
+
+        <p dir="ltr" id="poster-url-label" class="text-[11px] font-mono text-slate-500 break-all"></p>
+        <div class="pt-2 border-t border-rose-100 text-[11px] font-semibold text-slate-700">
+          100% Free Humanitarian Service • Developed by Sayed Qais Shah
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="window.print()" class="py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-print"></i> <span data-i18n="btnPrintPoster">Print Poster</span>
+        </button>
+        <button type="button" onclick="sharePosterWhatsApp()" class="py-2.5 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+          <i class="fa-brands fa-whatsapp text-sm"></i> <span data-i18n="btnShareAppLink">Share Link</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal & Medical Safety Terms Modal -->
+  <div id="legal-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-scale-balanced text-lg"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="legalModalTitle">Terms, Medical Safety & Legal Disclaimer</h3>
+            <p class="text-xs text-slate-500" data-i18n="legalModalSub">Important rules for blood donors, patients, and families in Swat Valley</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeLegalModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200">
+          <h4 class="font-bold text-rose-900 mb-1" data-i18n="law1Title">1. Developer Non-Responsibility</h4>
+          <p data-i18n="law1Desc">Sayed Qais Shah created and runs Swat LifeSaver strictly as a 100% free, non-profit community directory. The developer does not verify medical records, does not collect or store blood, and holds zero medical, legal, or financial responsibility for any interaction, delay, or transfusion outcome.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <h4 class="font-bold text-slate-900 mb-1" data-i18n="law2Title">2. Voluntary Contact Sharing by Donor's Own Responsibility</h4>
+          <p data-i18n="law2Desc">Every donor registers and publishes their phone or WhatsApp number voluntarily by their own free choice and personal responsibility. Donors may switch their status to Cooldown/Unavailable at any time.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+          <h4 class="font-bold text-emerald-900 mb-1" data-i18n="law3Title">3. Mandatory Hospital Screening & Cross-Matching (KPK / Pakistan Blood Safety Rules)</h4>
+          <p data-i18n="law3Desc">Patients, attendants, and hospital blood banks must ensure that all donated blood is properly screened (for Hepatitis B, Hepatitis C, HIV, Malaria, and Syphilis) and cross-matched by a licensed laboratory/hospital before transfusion.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200">
+          <h4 class="font-bold text-amber-900 mb-1" data-i18n="law4Title">4. Donor Health Eligibility & Zero-Payment Law</h4>
+          <p data-i18n="law4Desc">Donors must be 18–60 years old, weigh at least 50 kg, be free from fever/infections, and wait at least 90 days between donations. Buying or selling human blood is strictly prohibited by law—all donations here are 100% voluntary and free.</p>
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="closeLegalModal()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition" data-i18n="btnUnderstood">I Understand</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col gap-4 text-xs text-slate-500">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 font-semibold text-slate-700">
+          <i class="fa-solid fa-droplet text-rose-600"></i>
+          <span data-i18n="footerBrand">Swat LifeSaver — Independent Community Blood Donor Board</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3">
+          <button type="button" onclick="openLegalModal()" class="font-bold text-rose-700 hover:text-rose-800 underline underline-offset-2 cursor-pointer" data-i18n="footerTermsLink">
+            Legal Notice, Safety Rules & Disclaimer
+          </button>
+          <span class="hidden sm:inline">•</span>
+          <p class="text-center sm:text-end" data-i18n="footerAreas">Serving Mingora, Saidu Sharif, Kabal, Matta, Khwazakhela, Barikot, Charbagh & Bahrain.</p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-600">
+        <div class="flex items-center gap-2 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-full">
+          <i class="fa-solid fa-hand-holding-heart"></i>
+          <span data-i18n="nonProfitNotice">100% Free & Non-Profit Humanitarian Service — Built to Help People in Hard Times</span>
+        </div>
+        <div id="developer-credit" class="font-bold text-slate-800 flex items-center gap-1.5 select-none">
+          <i class="fa-solid fa-code text-rose-600"></i>
+          <span data-i18n="devLabel">Developed by:</span>
+          <span class="text-rose-700 tracking-wide">Sayed Qais Shah</span>
+        </div>
+      </div>
+
+      <!-- Developer & Social Thanks Card -->
+      <div id="developer-thanks-section" class="pt-3 border-t border-slate-100">
+        <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-4 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-people-group text-rose-600"></i>
+                <span data-i18n="socialThanksTitle">Developer & Social Thanks</span>
+              </h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5" data-i18n="socialThanksSub">
+                Gratitude from Sayed Qais Shah to volunteers, donors, and community helpers supporting Swat Valley.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="toggleAddThanksForm()"
+              class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0"
+            >
+              <i class="fa-solid fa-heart-circle-plus"></i>
+              <span data-i18n="addThanksBtn">Add Thanks</span>
+            </button>
+          </div>
+
+          <form id="add-thanks-form" onsubmit="handleAddThanks(event)" class="hidden bg-white border border-rose-200/80 rounded-xl p-3.5 space-y-3">
+            <p class="text-xs font-bold text-slate-800" data-i18n="thanksFormHeading">Add a Person, Group, or Supporter to Thank</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="thanksNameLbl">Name / Group / Page *</label>
+                <input
+                  type="text"
+                  id="thanks-name"
+                  required
+                  placeholder="e.g., Swat Youth Volunteers"
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="thanksRoleLbl">Role / Social Link (Optional)</label>
+                <input
+                  type="text"
+                  id="thanks-role"
+                  placeholder="e.g., Blood Donors / @swatblood"
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="thanksMsgLbl">Thank You Note *</label>
+                <input
+                  type="text"
+                  id="thanks-note"
+                  required
+                  placeholder="e.g., Thank you for helping patients in Swat"
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white"
+                />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button
+                type="button"
+                onclick="toggleAddThanksForm()"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+                data-i18n="btnCancel"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
+                data-i18n="saveThanksBtn"
+              >
+                Save Thanks
+              </button>
+            </div>
+          </form>
+
+          <div id="social-thanks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // ==========================================
+    // FREE TIER TRAFFIC & QUOTA GUARD
+    // ==========================================
+    const MAX_FREE_CONCURRENT_USERS = 45;
+    const MAX_FREE_SYNC_PER_MIN = 25;
+    const SESSION_ID = 'swat_sess_' + Math.random().toString(36).slice(2, 10);
+    let syncCallTimestamps = [];
+    let guardBlockedUntil = 0;
+
+    function isCloudQuotaExceeded() {
+      const now = Date.now();
+      syncCallTimestamps = syncCallTimestamps.filter(ts => now - ts < 60000);
+      return syncCallTimestamps.length >= MAX_FREE_SYNC_PER_MIN;
+    }
+
+    function recordCloudCall() {
+      syncCallTimestamps.push(Date.now());
+    }
+
+    function activateFreeTierGuard(seconds = 30) {
+      guardBlockedUntil = Date.now() + seconds * 1000;
+      const overlay = document.getElementById('free-tier-guard-overlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+    }
+
+    function releaseFreeTierGuard() {
+      guardBlockedUntil = 0;
+      const overlay = document.getElementById('free-tier-guard-overlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    }
+
+    function checkFreeTierCapacity(manualRetry = false) {
+      const now = Date.now();
+      if (guardBlockedUntil > now && !manualRetry) {
+        const left = Math.ceil((guardBlockedUntil - now) / 1000);
+        const cdEl = document.getElementById('guard-countdown');
+        if (cdEl) cdEl.textContent = left + 's';
+        return false;
+      }
+
+      try {
+        const raw = localStorage.getItem('swat_lifesaver_active_sessions');
+        const sessions = raw ? JSON.parse(raw) : {};
+        Object.keys(sessions).forEach(k => {
+          if (now - sessions[k] > 30000) delete sessions[k];
+        });
+        const activeCount = Object.keys(sessions).length;
+        if (!sessions[SESSION_ID] && activeCount >= MAX_FREE_CONCURRENT_USERS) {
+          activateFreeTierGuard(30);
+          return false;
+        }
+        sessions[SESSION_ID] = now;
+        localStorage.setItem('swat_lifesaver_active_sessions', JSON.stringify(sessions));
+      } catch (e) {}
+
+      if (isCloudQuotaExceeded()) {
+        activateFreeTierGuard(30);
+        return false;
+      }
+
+      if (guardBlockedUntil > 0 && now >= guardBlockedUntil) {
+        releaseFreeTierGuard();
+      } else if (manualRetry && !isCloudQuotaExceeded()) {
+        releaseFreeTierGuard();
+      }
+      return true;
+    }
+
+    setInterval(() => checkFreeTierCapacity(false), 5000);
+
+    // ==========================================
+    // PHONE NORMALIZATION & RECORD MERGE HELPERS
+    // ==========================================
+    function formatPakistanWhatsApp(rawPhone) {
+      const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+      if (digits.startsWith('92')) return digits;
+      if (digits.startsWith('0')) return '92' + digits.slice(1);
+      return digits;
+    }
+
+    function normalizePhoneKey(rawPhone) {
+      return formatPakistanWhatsApp(rawPhone);
+    }
+
+    function mergeById(localArr, remoteArr) {
+      const map = new Map();
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
+        if (item && item.id != null) map.set(item.id, item);
+      });
+      (Array.isArray(localArr) ? localArr : []).forEach(item => {
+        if (item && item.id != null && !map.has(item.id)) map.set(item.id, item);
+      });
+      return Array.from(map.values());
+    }
+
+    // ==========================================
+    // BILINGUAL DICTIONARY (ENGLISH & URDU)
+    // ==========================================
+    let currentLang = 'en';
+
+    const TRANSLATIONS = {
+      en: {
+        topBanner: 'Community Blood Donor Directory • Supporting Families Near Swat Hospitals',
+        rescueLabel: 'Public Emergency Helpline (Rescue 1122):',
+        dispatch247: 'Community Volunteer Board',
+        brandMain: 'Swat',
+        brandAccent: 'LifeSaver',
+        brandSub: 'Emergency Blood Donor & SOS Directory',
+        cloudSyncBtn: 'Cloud Sync',
+        qrPosterBtn: 'Hospital QR',
+        installAppBtn: 'Install App',
+        tabFind: 'Find Donors',
+        tabRegister: 'Register Donor',
+        tabSos: 'Urgent Requests',
+        statTotal: 'Registered Donors',
+        statReady: 'Ready Now',
+        statTehsils: 'Swat Tehsils',
+        statAreasVal: '8 Areas',
+        statSos: 'Active SOS Alerts',
+        findTitle: 'Find Emergency Blood Donors in Swat',
+        findSubtitle: 'Select the required blood group and nearest town/tehsil for instant contact.',
+        resetFilters: 'Reset Filters',
+        step1Blood: '1. Select Blood Group',
+        step2Area: '2. Town / Tehsil in Swat',
+        allAreas: 'All Swat Valley Areas',
+        step3Search: '3. Search Name or Village',
+        searchPlaceholder: 'e.g., Gulkada, Kanju, Rahim...',
+        availOnly: 'Available Donors Only',
+        verifiedOnly: 'Verified Repeat Donors (3+)',
+        verifiedVolunteers: 'Auto 90-Day Cooldown & Community Verified',
+        verifiedBadge: 'Verified',
+        activeRecently: 'Active recently',
+        daysLeftUnit: 'd left',
+        allPills: 'All',
+        readyBadge: 'Ready',
+        cooldownBadge: 'Cooldown',
+        villageLabel: 'Village / Sector:',
+        contactLabel: 'Contact:',
+        donationsLabel: 'Donations Given:',
+        timesUnit: 'Times',
+        btnCall: 'Call',
+        btnWhatsapp: 'WhatsApp',
+        btnDetails: 'Details',
+        noDonorsTitle: 'No matching donors found',
+        noDonorsDesc: 'Try selecting "All Swat Valley Areas", unchecking "Available Donors Only", or posting an urgent appeal in the Urgent Requests tab.',
+        postUrgentBtn: 'Post Urgent Hospital Request',
+        regTitle: 'Become a Swat Blood Donor',
+        regSubtitle: 'Your single donation can save up to 3 lives in Swat hospitals.',
+        regNameLabel: 'Full Name *',
+        regBloodLabel: 'Blood Group *',
+        selectBloodOpt: 'Select Blood Group',
+        regPhoneLabel: 'Mobile / WhatsApp Number *',
+        regAreaLabel: 'Tehsil / Main Town *',
+        regLocalityLabel: 'Neighborhood / Village *',
+        regAgeLabel: 'Age (18 - 60) *',
+        regStatusLabel: 'Last Donation Status',
+        statusAvailOpt: "Available Now (Haven't donated in last 3 months)",
+        statusCoolOpt: 'Recently Donated (Auto 90-day recovery cooldown)',
+        regDisclaimer: 'By registering, you agree to let patients and families in Swat contact you during medical emergencies. Never demand or accept money for blood donation.',
+        regConsentCheck: 'I confirm that I am 18–60 years old, healthy, sharing my phone/WhatsApp number voluntarily by my own responsibility, and understand that developer Sayed Qais Shah provides this directory free of cost with no medical or legal liability.',
+        regSubmitBtn: 'Complete Donor Registration',
+        sosFormTitle: 'Broadcast Emergency Need',
+        sosFormSub: 'Appeals stay live for 24 hours and auto-archive afterward to keep the Swat feed accurate.',
+        sosPatientLabel: 'Patient / Attendant Name *',
+        sosBloodLabel: 'Blood Needed *',
+        sosUnitsLabel: 'Bags / Units *',
+        sosHospitalLabel: 'Hospital in Swat *',
+        sosPhoneLabel: 'Emergency Contact Number *',
+        sosNoteLabel: 'Case Note',
+        sosSubmitBtn: 'Post Urgent Appeal',
+        sosFeedTitle: 'Active Emergency Blood Appeals',
+        sosLiveBadge: '24h Auto-Verified Feed',
+        urgentTag: 'Urgent',
+        expiresInPrefix: 'Auto-expires in',
+        hoursShort: 'h',
+        btnRespond: 'Respond / Call',
+        btnShareWa: 'Share on WhatsApp',
+        btnFulfilled: 'Fulfilled',
+        noSosMsg: 'No active emergency blood appeals right now.',
+        waGroupsTitle: 'Existing Swat Blood Donor WhatsApp Groups',
+        waGroupsSub: 'Connect with active volunteer blood societies already working across Swat Valley or add a WhatsApp group link below.',
+        waAddGroupBtn: 'Add WhatsApp Group',
+        waFormHeading: 'Register an Active Swat Blood WhatsApp Group',
+        waGroupNameLbl: 'Group / Society Name *',
+        waGroupAreaLbl: 'Area / Tehsil *',
+        waGroupLinkLbl: 'WhatsApp Invite Link (Optional)',
+        waGroupAdminLbl: 'Admin WhatsApp No. *',
+        btnCancel: 'Cancel',
+        waSaveGroupBtn: 'Save Group to Directory',
+        waJoinGroupBtn: 'Join WhatsApp Group',
+        waMsgAdminBtn: 'Message Group Admin',
+        waShareRegLinkBtn: 'Invite Group to Register',
+        modalPhoneLabel: 'Phone / WhatsApp:',
+        modalStatusLabel: 'Status:',
+        modalAgeLabel: 'Donor Age:',
+        modalLastDonatedLabel: 'Last Donation:',
+        btnLogDonation: 'Mark Donated Today (Start 90-Day Cooldown)',
+        btnCallNow: 'Call Now',
+        btnCopy: 'Copy No.',
+        footerBrand: 'Swat LifeSaver — Independent Community Blood Donor Board',
+        footerAreas: 'Serving Mingora, Saidu Sharif, Kabal, Matta, Khwazakhela, Barikot, Charbagh & Bahrain.',
+        nonProfitNotice: '100% Free & Non-Profit Humanitarian Service — Built to Help People in Hard Times',
+        devLabel: 'Developed by:',
+        socialThanksTitle: 'Developer & Social Thanks',
+        socialThanksSub: 'Gratitude from Sayed Qais Shah to volunteers, donors, and community helpers supporting Swat Valley.',
+        addThanksBtn: 'Add Thanks',
+        thanksFormHeading: 'Add a Person, Group, or Supporter to Thank',
+        thanksNameLbl: 'Name / Group / Page *',
+        thanksRoleLbl: 'Role / Social Link (Optional)',
+        thanksMsgLbl: 'Thank You Note *',
+        saveThanksBtn: 'Save Thanks',
+        removeThanksTitle: 'Remove entry',
+        syncModalTitle: 'Free Live Cloud Sync & Backup',
+        syncModalSub: 'Sync Swat donors & SOS appeals across all phones for $0 using Supabase Free Tier.',
+        supaUrlLbl: 'Free Supabase Project URL',
+        supaKeyLbl: 'Supabase Public Anon Key',
+        btnConnectSync: 'Connect & Sync Now',
+        btnLocalOnly: 'Local Only',
+        sqlSetupTitle: '1-Step Free Supabase Table SQL (Click to view)',
+        offlineBackupTitle: 'Instant Offline / WhatsApp Data Backup',
+        btnExportBackup: 'Export Backup File',
+        btnImportBackup: 'Import Backup File',
+        posterTag: 'Free Hospital & Mosque Poster',
+        btnPrintPoster: 'Print Poster',
+        btnShareAppLink: 'Share Link',
+        footerTermsLink: 'Legal Notice, Safety Rules & Disclaimer',
+        legalModalTitle: 'Terms, Medical Safety & Legal Disclaimer',
+        legalModalSub: 'Important rules for blood donors, patients, and families in Swat Valley',
+        law1Title: '1. Developer Non-Responsibility',
+        law1Desc: 'Sayed Qais Shah created and runs Swat LifeSaver strictly as a 100% free, non-profit community directory. The developer does not verify medical records, does not collect or store blood, and holds zero medical, legal, or financial responsibility for any interaction, delay, or transfusion outcome.',
+        law2Title: "2. Voluntary Contact Sharing by Donor's Own Responsibility",
+        law2Desc: 'Every donor registers and publishes their phone or WhatsApp number voluntarily by their own free choice and personal responsibility. Donors may switch their status to Cooldown/Unavailable at any time.',
+        law3Title: '3. Mandatory Hospital Screening & Cross-Matching (KPK / Pakistan Blood Safety Rules)',
+        law3Desc: 'Patients, attendants, and hospital blood banks must ensure that all donated blood is properly screened (for Hepatitis B, Hepatitis C, HIV, Malaria, and Syphilis) and cross-matched by a licensed laboratory/hospital before transfusion.',
+        law4Title: '4. Donor Health Eligibility & Zero-Payment Law',
+        law4Desc: 'Donors must be 18–60 years old, weigh at least 50 kg, be free from fever/infections, and wait at least 90 days between donations. Buying or selling human blood is strictly prohibited by law—all donations here are 100% voluntary and free.',
+        btnUnderstood: 'I Understand'
+      },
+      ur: {
+        topBanner: 'کمیونٹی بلڈ ڈونر ڈائریکٹری • سوات کے ہسپتالوں کے مریضوں کے لیے رضاکارانہ مدد',
+        rescueLabel: 'عوامی ایمرجنسی ہیلپ لائن (ریسکیو 1122):',
+        dispatch247: 'کمیونٹی رضاکار بورڈ',
+        brandMain: 'سوات',
+        brandAccent: 'لائف سیور',
+        brandSub: 'ایمرجنسی بلڈ ڈونر اور ہنگامی اپیل ڈائریکٹری',
+        cloudSyncBtn: 'لائیو سنک',
+        qrPosterBtn: 'ہسپتال پوسٹر',
+        installAppBtn: 'ایپ انسٹال کریں',
+        tabFind: 'ڈونر تلاش کریں',
+        tabRegister: 'ڈونر رجسٹر کریں',
+        tabSos: 'ہنگامی اپیلیں',
+        statTotal: 'رجسٹرڈ ڈونرز',
+        statReady: 'ابھی دستیاب',
+        statTehsils: 'سوات کی تحصیلیں',
+        statAreasVal: '8 علاقے',
+        statSos: 'ہنگامی اپیلیں',
+        findTitle: 'سوات میں ایمرجنسی بلڈ ڈونرز تلاش کریں',
+        findSubtitle: 'فوری رابطے کے لیے مطلوبہ بلڈ گروپ اور قریبی شہر یا تحصیل منتخب کریں۔',
+        resetFilters: 'فلٹر صاف کریں',
+        step1Blood: '1. بلڈ گروپ منتخب کریں',
+        step2Area: '2. سوات کا شہر / تحصیل',
+        allAreas: 'پوری وادی سوات',
+        step3Search: '3. نام یا گاؤں تلاش کریں',
+        searchPlaceholder: 'مثلاً گل کدہ، کانجو، رحیم آباد...',
+        availOnly: 'صرف دستیاب ڈونرز دکھائیں',
+        verifiedOnly: 'تصدیق شدہ مستقل ڈونرز (3+)',
+        verifiedVolunteers: '90 دن کا خودکار وقفہ اور کمیونٹی تصدیق',
+        verifiedBadge: 'تصدیق شدہ',
+        activeRecently: 'حال ہی میں فعال',
+        daysLeftUnit: 'دن باقی',
+        allPills: 'سب',
+        readyBadge: 'دستیاب',
+        cooldownBadge: 'وقفہ',
+        villageLabel: 'گاؤں / محلہ:',
+        contactLabel: 'رابطہ نمبر:',
+        donationsLabel: 'خون کا عطیہ:',
+        timesUnit: 'مرتبہ',
+        btnCall: 'کال کریں',
+        btnWhatsapp: 'واٹس ایپ',
+        btnDetails: 'تفصیلات',
+        noDonorsTitle: 'کوئی ڈونر نہیں ملا',
+        noDonorsDesc: 'براہ کرم "پوری وادی سوات" منتخب کریں یا ہنگامی اپیل پوسٹ کریں۔',
+        postUrgentBtn: 'ہنگامی بلڈ اپیل پوسٹ کریں',
+        regTitle: 'سوات بلڈ ڈونر بنیں',
+        regSubtitle: 'آپ کا ایک عطیہ سوات کے ہسپتالوں میں 3 قیمتی جانیں بچا سکتا ہے۔',
+        regNameLabel: 'پورا نام *',
+        regBloodLabel: 'بلڈ گروپ *',
+        selectBloodOpt: 'بلڈ گروپ منتخب کریں',
+        regPhoneLabel: 'موبائل / واٹس ایپ نمبر *',
+        regAreaLabel: 'تحصیل / بڑا شہر *',
+        regLocalityLabel: 'محلہ / گاؤں *',
+        regAgeLabel: 'عمر (18 سے 60 سال) *',
+        regStatusLabel: 'دستیابی کی صورتحال',
+        statusAvailOpt: 'ابھی دستیاب (پچھلے 3 ماہ میں خون نہیں دیا)',
+        statusCoolOpt: 'حال ہی میں خون دیا ہے (90 دن کا خودکار آرام کا وقفہ)',
+        regDisclaimer: 'رجسٹریشن کر کے آپ اتفاق کرتے ہیں کہ مریضوں کے لواحقین ہنگامی صورتحال میں آپ سے رابطہ کر سکتے ہیں۔ خون کے عطیہ کا کوئی معاوضہ نہ لیں۔',
+        regConsentCheck: 'میں تصدیق کرتا/کرتی ہوں کہ میری عمر 18 سے 60 سال ہے، میں صحت مند ہوں، اپنا فون/واٹس ایپ نمبر اپنی ذمہ داری پر رضاکارانہ طور پر شیئر کر رہا/رہی ہوں، اور سمجھتا/سمجھتی ہوں کہ ڈیولپر سید قیس شاہ یہ ایپ بالکل مفت فراہم کر رہے ہیں اور ان پر کوئی طبی یا قانونی ذمہ داری عائد نہیں ہوتی۔',
+        regSubmitBtn: 'رجسٹریشن مکمل کریں',
+        sosFormTitle: 'ہنگامی ضرورت کی اپیل کریں',
+        sosFormSub: 'ہر اپیل 24 گھنٹے تک فعال رہتی ہے اور پھر خودکار طور پر ختم ہو جاتی ہے۔',
+        sosPatientLabel: 'مریض / تیماردار کا نام *',
+        sosBloodLabel: 'مطلوبہ بلڈ گروپ *',
+        sosUnitsLabel: 'بوتلیں / یونٹس *',
+        sosHospitalLabel: 'سوات کا ہسپتال *',
+        sosPhoneLabel: 'ہنگامی رابطہ نمبر *',
+        sosNoteLabel: 'ضروری نوٹ',
+        sosSubmitBtn: 'ہنگامی اپیل شائع کریں',
+        sosFeedTitle: 'حالیہ ہنگامی بلڈ اپیلیں',
+        sosLiveBadge: '24 گھنٹے لائیو فیڈ',
+        urgentTag: 'انتہائی ضروری',
+        expiresInPrefix: 'خودکار اختتام:',
+        hoursShort: 'گھنٹے',
+        btnRespond: 'فوری کال کریں',
+        btnShareWa: 'واٹس ایپ شیئر',
+        btnFulfilled: 'مکمل ہو گیا',
+        noSosMsg: 'اس وقت کوئی ہنگامی اپیل موجود نہیں ہے۔',
+        waGroupsTitle: 'سوات میں پہلے سے کام کرنے والے واٹس ایپ بلڈ گروپس',
+        waGroupsSub: 'وادی سوات میں فعال رضاکار بلڈ سوسائٹیز کے واٹس ایپ گروپس سے رابطہ کریں یا نیا گروپ لنک شامل کریں۔',
+        waAddGroupBtn: 'واٹس ایپ گروپ شامل کریں',
+        waFormHeading: 'سوات کا فعال واٹس ایپ بلڈ گروپ شامل کریں',
+        waGroupNameLbl: 'گروپ / سوسائٹی کا نام *',
+        waGroupAreaLbl: 'علاقہ / تحصیل *',
+        waGroupLinkLbl: 'واٹس ایپ انوائٹ لنک (اختیاری)',
+        waGroupAdminLbl: 'گروپ ایڈمن واٹس ایپ نمبر *',
+        btnCancel: 'منسوخ کریں',
+        waSaveGroupBtn: 'گروپ محفوظ کریں',
+        waJoinGroupBtn: 'واٹس ایپ گروپ جوائن کریں',
+        waMsgAdminBtn: 'ایڈمن کو میسج کریں',
+        waShareRegLinkBtn: 'گروپ کو دعوت دیں',
+        modalPhoneLabel: 'فون / واٹس ایپ:',
+        modalStatusLabel: 'صورتحال:',
+        modalAgeLabel: 'ڈونر کی عمر:',
+        modalLastDonatedLabel: 'آخری عطیہ:',
+        btnLogDonation: 'آج خون دیا ہے (90 دن کا وقفہ شروع کریں)',
+        btnCallNow: 'ابھی کال کریں',
+        btnCopy: 'نمبر کاپی کریں',
+        footerBrand: 'سوات لائف سیور — آزاد کمیونٹی بلڈ ڈونر بورڈ',
+        footerAreas: 'مینگورہ، سیدو شریف، کبل، مٹہ، خوازہ خیلہ، بریکوٹ، چارباغ اور بحرین کے لیے خدمات۔',
+        nonProfitNotice: '100% مفت اور غیر منافع بخش فلاحی خدمت — مشکل وقت میں انسانیت کی مدد کے لیے بنایا گیا',
+        devLabel: 'تیار کردہ:',
+        socialThanksTitle: 'ڈیولپر اور سماجی شکریہ',
+        socialThanksSub: 'سید قیس شاہ کی جانب سے وادی سوات میں مدد کرنے والے رضاکاروں، ڈونرز اور سماجی احباب کا شکریہ۔',
+        addThanksBtn: 'شکریہ شامل کریں',
+        thanksFormHeading: 'جس فرد، گروپ یا صفحے کا شکریہ ادا کرنا ہے وہ شامل کریں',
+        thanksNameLbl: 'نام / گروپ / پیج *',
+        thanksRoleLbl: 'کردار یا سوشل لنک (اختیاری)',
+        thanksMsgLbl: 'شکریہ کا پیغام *',
+        saveThanksBtn: 'شکریہ محفوظ کریں',
+        removeThanksTitle: 'حذف کریں',
+        syncModalTitle: 'مفت لائیو کلاؤڈ سنک اور بیک اپ',
+        syncModalSub: 'مفت سپابیس (Supabase) کے ذریعے پورے سوات کے موبائل فونز پر ڈیٹا لائیو رکھیں۔',
+        supaUrlLbl: 'سپابیس پروجیکٹ یو آر ایل (URL)',
+        supaKeyLbl: 'سپابیس پبلک انون کی (Anon Key)',
+        btnConnectSync: 'کنیکٹ اور سنک کریں',
+        btnLocalOnly: 'صرف اس فون پر',
+        sqlSetupTitle: 'مفت سپابیس ٹیبل کوڈ دیکھنے کے لیے کلک کریں',
+        offlineBackupTitle: 'آف لائن / واٹس ایپ ڈیٹا بیک اپ',
+        btnExportBackup: 'بیک اپ فائل ڈاؤن لوڈ کریں',
+        btnImportBackup: 'بیک اپ فائل اپ لوڈ کریں',
+        posterTag: 'ہسپتال اور مسجد کے لیے مفت پوسٹر',
+        btnPrintPoster: 'پوسٹر پرنٹ کریں',
+        btnShareAppLink: 'لنک شیئر کریں',
+        footerTermsLink: 'قانونی نوٹس، طبی حفاظتی اصول اور دستبرداری',
+        legalModalTitle: 'شرائط، طبی حفاظت اور قانونی دستبرداری',
+        legalModalSub: 'وادی سوات میں خون دینے والے رضاکاروں اور مریضوں کے لواحقین کے لیے ضروری ہدایات',
+        law1Title: '1. ڈیولپر کی عدم ذمہ داری',
+        law1Desc: 'سید قیس شاہ نے سوات لائف سیور ایپ خالصتاً 100% مفت اور غیر منافع بخش فلاحی خدمت کے طور پر بنائی ہے۔ ڈیولپر کسی ڈونر کی طبی جانچ نہیں کرتے، خون ذخیرہ نہیں کرتے، اور کسی بھی رابطے، تاخیر یا انتقالِ خون کے نتیجے کی کوئی طبی، قانونی یا مالی ذمہ داری قبول نہیں کرتے۔',
+        law2Title: '2. ڈونر کی اپنی ذمہ داری پر رابطہ نمبر کی فراہمی',
+        law2Desc: 'ہر بلڈ ڈونر اپنی آزاد مرضی اور ذاتی ذمہ داری پر اپنا موبائل یا واٹس ایپ نمبر ڈائریکٹری میں شامل کرتا ہے۔ ڈونر کسی بھی وقت اپنا اسٹیٹس تبدیل کر سکتا ہے۔',
+        law3Title: '3. ہسپتال میں لازمی اسکریننگ اور کراس میچنگ (قانونی تقاضا)',
+        law3Desc: 'مریضوں کے لواحقین اور ہسپتال بلڈ بینک پر لازم ہے کہ خون لگانے سے پہلے مستند لیبارٹری سے تمام ضروری ٹیسٹ (ہیپاٹائٹس بی، ہیپاٹائٹس سی، ایچ آئی وی، ملیریا، سفلس) اور کراس میچنگ ضرور کروائیں۔',
+        law4Title: '4. ڈونر کی اہلیت اور خون کی خرید و فروخت کی ممانعت',
+        law4Desc: 'ڈونر کی عمر 18 سے 60 سال، وزن کم از کم 50 کلوگرام ہونا چاہیے اور دو عطیات کے درمیان کم از کم 90 دن کا وقفہ ضروری ہے۔ انسانی خون کی خرید و فروخت قانوناً جرم ہے۔',
+        btnUnderstood: 'میں سمجھ گیا ہوں'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ur' : 'en';
+      const htmlEl = document.documentElement;
+      htmlEl.setAttribute('lang', currentLang);
+      htmlEl.setAttribute('dir', currentLang === 'ur' ? 'rtl' : 'ltr');
+
+      document.getElementById('lang-toggle-label').textContent = currentLang === 'en' ? 'اردو' : 'English';
+      applyTranslations();
+      renderBloodPills();
+      renderDonors();
+      renderSosFeed();
+      renderWaGroups();
+      renderSocialThanks();
+      showToast(
+        currentLang === 'ur' ? 'زبان اردو میں تبدیل کر دی گئی ہے' : 'Language switched to English',
+        'info'
+      );
+    }
+
+    function applyTranslations() {
+      const dict = TRANSLATIONS[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+      const searchInput = document.getElementById('filter-search');
+      if (searchInput && dict.searchPlaceholder) {
+        searchInput.placeholder = dict.searchPlaceholder;
+      }
+    }
+
+    // ==========================================
+    // INITIAL COMMUNITY DATASET FOR SWAT VALLEY
+    // ==========================================
+    const BLOOD_GROUPS = ['ALL', 'A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+    const COOLDOWN_DAYS = 90;
+    const SOS_EXPIRY_HOURS = 24;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    let selectedBloodGroup = 'ALL';
+    let currentModalPhone = '';
+    let currentModalDonorId = null;
+    let deferredInstallPrompt = null;
+
+    function getDonorCooldownState(donor) {
+      if (donor.lastDonatedAt) {
+        const elapsedDays = Math.floor((Date.now() - donor.lastDonatedAt) / DAY_MS);
+        const remainingDays = COOLDOWN_DAYS - elapsedDays;
+        if (remainingDays > 0) {
+          return { isAvailable: false, remainingDays };
+        }
+        donor.available = true;
+        donor.lastDonatedAt = null;
+        return { isAvailable: true, remainingDays: 0 };
+      }
+      return { isAvailable: Boolean(donor.available), remainingDays: 0 };
+    }
+
+    const DEFAULT_DONORS = [
+      { id: 1, name: 'Zeeshan Khan', bloodGroup: 'O+', phone: '0345-9421810', area: 'Saidu Sharif', locality: 'Near Saidu Teaching Hospital', age: 26, available: true, lastDonatedAt: null, lastActiveLabel: 'Active today', donationsCount: 5 },
+      { id: 2, name: 'Dr. Kamran Yousafzai', bloodGroup: 'O-', phone: '0300-8532914', area: 'Mingora', locality: 'Gulkada No. 2', age: 31, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 8 },
+      { id: 3, name: 'Bilal Ahmad', bloodGroup: 'B+', phone: '0312-9087654', area: 'Kabal', locality: 'Kanju Township', age: 24, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 3 },
+      { id: 4, name: 'Sajjad Ali Shah', bloodGroup: 'A+', phone: '0333-9451120', area: 'Matta', locality: 'Matta Bazaar / Sambat', age: 29, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this month', donationsCount: 6 },
+      { id: 5, name: 'Fawad Ullah', bloodGroup: 'AB+', phone: '0346-9812345', area: 'Khwazakhela', locality: 'Shin / Khwazakhela Chowk', age: 27, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 4 },
+      { id: 6, name: 'Haris Mahmood', bloodGroup: 'A-', phone: '0301-5567890', area: 'Mingora', locality: 'Rahimabad', age: 23, available: true, lastDonatedAt: null, lastActiveLabel: 'Active today', donationsCount: 2 },
+      { id: 7, name: 'Irfan Ullah', bloodGroup: 'B-', phone: '0344-9112233', area: 'Barikot', locality: 'Ghalegay / Barikot', age: 34, available: false, lastDonatedAt: Date.now() - (22 * DAY_MS), lastActiveLabel: 'Donated 22d ago', donationsCount: 9 },
+      { id: 8, name: 'Tariq Aziz', bloodGroup: 'O+', phone: '0315-9988776', area: 'Charbagh', locality: 'Manglawar / Charbagh', age: 28, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this month', donationsCount: 4 },
+      { id: 9, name: 'Usman Ghani', bloodGroup: 'AB-', phone: '0342-9001122', area: 'Bahrain & Kalam', locality: 'Madyan / Bahrain', age: 30, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 5 }
+    ];
+
+    const DEFAULT_SOS = [
+      { id: 101, patient: 'Attendant: Naeem Khan', bloodGroup: 'O-', units: 2, hospital: 'Saidu Group of Teaching Hospitals (SGTH)', phone: '0345-9011223', note: 'Emergency trauma surgery in Casualty Ward. Needed within 1 hour.', createdAt: Date.now() - (12 * 60 * 1000) },
+      { id: 102, patient: 'Attendant: Zubair Ahmad', bloodGroup: 'B+', units: 1, hospital: 'Swat Medical Complex, Mingora', phone: '0302-8877665', note: 'Thalassemia patient regular transfusion support.', createdAt: Date.now() - (38 * 60 * 1000) },
+      { id: 103, patient: 'Attendant: Waqar Ali', bloodGroup: 'A+', units: 2, hospital: 'THQ Hospital Matta', phone: '0313-9543210', note: 'Urgent C-section delivery requirement.', createdAt: Date.now() - (65 * 60 * 1000) }
+    ];
+
+    const DEFAULT_WA_GROUPS = [
+      { id: 201, name: 'Swat Emergency Blood Donors Network', area: 'Mingora & Saidu Sharif', inviteLink: '', adminPhone: '0345-9421810', note: '24/7 response team covering SGTH Saidu Sharif & Swat Medical Complex.' },
+      { id: 202, name: 'Kabal & Kanju Youth Blood Volunteers', area: 'Kabal', inviteLink: '', adminPhone: '0312-9087654', note: 'Serving THQ Hospital Kabal, Kanju Township, and surrounding villages.' },
+      { id: 203, name: 'Upper Swat Blood Aid (Matta & Khwazakhela)', area: 'Matta & Khwazakhela', inviteLink: '', adminPhone: '0333-9451120', note: 'Coordinating urgent blood donations for THQ Matta, Khwazakhela & Bahrain.' }
+    ];
+
+    const DEFAULT_SOCIAL_THANKS = [
+      { id: 301, name: 'Swat Blood Donors & Volunteers', role: 'Community & Social Pages', note: 'Thank you to all volunteer blood donors and social pages in Swat helping patients in urgent need.' },
+      { id: 302, name: 'Hospital & Rescue Helpers', role: 'Emergency Support', note: 'Heartfelt thanks to everyone guiding families and supporting humanity during medical emergencies.' }
+    ];
+
+    let donors = loadSavedData('swat_lifesaver_donors_v1', DEFAULT_DONORS);
+    let sosRequests = loadSavedData('swat_lifesaver_sos_v1', DEFAULT_SOS);
+    let waGroups = loadSavedData('swat_lifesaver_wagroups_v1', DEFAULT_WA_GROUPS);
+    let socialThanks = loadSavedData('swat_lifesaver_thanks_v1', DEFAULT_SOCIAL_THANKS);
+
+    function loadSavedData(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : [...fallback];
+      } catch (e) {
+        return [...fallback];
+      }
+    }
+
+    function persistAppData() {
+      try {
+        localStorage.setItem('swat_lifesaver_donors_v1', JSON.stringify(donors));
+        localStorage.setItem('swat_lifesaver_sos_v1', JSON.stringify(sosRequests));
+        localStorage.setItem('swat_lifesaver_wagroups_v1', JSON.stringify(waGroups));
+        localStorage.setItem('swat_lifesaver_thanks_v1', JSON.stringify(socialThanks));
+      } catch (e) {}
+      pushToCloudSync();
+    }
+
+    // ==========================================
+    // FREE CLOUD SYNC (SUPABASE) & QR POSTER
+    // ==========================================
+    const CLOUD_CFG_KEY = 'swat_lifesaver_cloud_cfg_v1';
+
+    function getCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateSyncStatusIndicator(isLive) {
+      const dot = document.getElementById('sync-status-dot');
+      const bannerText = document.getElementById('sync-mode-text');
+      if (dot) {
+        dot.className = `w-2 h-2 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-amber-500'}`;
+      }
+      if (bannerText) {
+        bannerText.textContent = isLive
+          ? (currentLang === 'ur' ? 'موڈ: لائیو کلاؤڈ سنک فعال ہے (تمام فونز پر ڈیٹا شیئر ہو رہا ہے)' : 'Mode: Live Cloud Sync Active (Shared across Swat Valley devices)')
+          : (currentLang === 'ur' ? 'موڈ: مقامی فون اسٹوریج (لائیو سنک کے لیے نیچے مفت سپابیس لنک لگائیں)' : 'Mode: Local Device Storage (Connect free Supabase URL below for Valley-wide live sync)');
+      }
+    }
+
+    async function pullFromCloudSync(silent = true) {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key) {
+        updateSyncStatusIndicator(false);
+        return;
+      }
+      if (isCloudQuotaExceeded()) {
+        activateFreeTierGuard(30);
+        return;
+      }
+      try {
+        recordCloudCall();
+        const res = await fetch(`${cfg.url.replace(/\/$/, '')}/rest/v1/swat_lifesaver_store?id=eq.main_state&select=payload`, {
+          headers: {
+            apikey: cfg.key,
+            Authorization: `Bearer ${cfg.key}`
+          }
+        });
+        if (res.status === 429 || res.status === 402) {
+          activateFreeTierGuard(45);
+          return;
+        }
+        if (!res.ok) throw new Error('Sync fetch failed');
+        const rows = await res.json();
+        updateSyncStatusIndicator(true);
+        if (rows && rows.length > 0 && rows[0].payload) {
+          const remote = rows[0].payload;
+          if (Array.isArray(remote.donors)) donors = mergeById(donors, remote.donors);
+          if (Array.isArray(remote.sosRequests)) sosRequests = mergeById(sosRequests, remote.sosRequests);
+          if (Array.isArray(remote.waGroups)) waGroups = mergeById(waGroups, remote.waGroups);
+          if (Array.isArray(remote.socialThanks)) socialThanks = mergeById(socialThanks, remote.socialThanks);
+          localStorage.setItem('swat_lifesaver_donors_v1', JSON.stringify(donors));
+          localStorage.setItem('swat_lifesaver_sos_v1', JSON.stringify(sosRequests));
+          localStorage.setItem('swat_lifesaver_wagroups_v1', JSON.stringify(waGroups));
+          localStorage.setItem('swat_lifesaver_thanks_v1', JSON.stringify(socialThanks));
+          renderDonors();
+          renderSosFeed();
+          renderWaGroups();
+          renderSocialThanks();
+          updateStats();
+        } else {
+          await pushToCloudSync();
+        }
+        if (!silent) showToast(currentLang === 'ur' ? 'لائیو ڈیٹا کامیابی سے سنک ہو گیا!' : 'Live Swat database synced!', 'success');
+      } catch (err) {
+        updateSyncStatusIndicator(false);
+        if (!silent) showToast(currentLang === 'ur' ? 'کلاؤڈ سے رابطہ نہیں ہو سکا، یو آر ایل چیک کریں۔' : 'Could not reach Supabase URL. Check URL/Key & table SQL.', 'error');
+      }
+    }
+
+    async function pushToCloudSync() {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key) return;
+      if (isCloudQuotaExceeded()) {
+        activateFreeTierGuard(30);
+        return;
+      }
+      try {
+        recordCloudCall();
+        const res = await fetch(`${cfg.url.replace(/\/$/, '')}/rest/v1/swat_lifesaver_store`, {
+          method: 'POST',
+          headers: {
+            apikey: cfg.key,
+            Authorization: `Bearer ${cfg.key}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify({
+            id: 'main_state',
+            payload: { donors, sosRequests, waGroups, socialThanks },
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (res.status === 429 || res.status === 402) {
+          activateFreeTierGuard(45);
+          return;
+        }
+        updateSyncStatusIndicator(true);
+      } catch (e) {
+        updateSyncStatusIndicator(false);
+      }
+    }
+
+    function openCloudSyncModal() {
+      const cfg = getCloudConfig();
+      if (cfg) {
+        document.getElementById('supa-url-input').value = cfg.url || '';
+        document.getElementById('supa-key-input').value = cfg.key || '';
+      }
+      updateSyncStatusIndicator(Boolean(cfg && cfg.url && cfg.key));
+      const modal = document.getElementById('cloud-sync-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloud-sync-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveCloudConfig(event) {
+      event.preventDefault();
+      const url = document.getElementById('supa-url-input').value.trim();
+      const key = document.getElementById('supa-key-input').value.trim();
+      if (!url || !key) return;
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key }));
+      await pullFromCloudSync(false);
+    }
+
+    function disconnectCloudSync() {
+      localStorage.removeItem(CLOUD_CFG_KEY);
+      document.getElementById('supa-url-input').value = '';
+      document.getElementById('supa-key-input').value = '';
+      updateSyncStatusIndicator(false);
+      showToast(currentLang === 'ur' ? 'مقامی اسٹوریج موڈ فعال کر دیا گیا۔' : 'Switched to local device storage.', 'info');
+    }
+
+    function exportBackupJson() {
+      const dataStr = JSON.stringify({ donors, sosRequests, waGroups, socialThanks, exportedAt: new Date().toISOString() }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `swat-lifesaver-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(currentLang === 'ur' ? 'بیک اپ فائل ڈاؤن لوڈ ہو گئی!' : 'Backup file downloaded!', 'success');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.donors)) donors = mergeById(donors, parsed.donors);
+          if (Array.isArray(parsed.sosRequests)) sosRequests = mergeById(sosRequests, parsed.sosRequests);
+          if (Array.isArray(parsed.waGroups)) waGroups = mergeById(waGroups, parsed.waGroups);
+          if (Array.isArray(parsed.socialThanks)) socialThanks = mergeById(socialThanks, parsed.socialThanks);
+          persistAppData();
+          renderDonors();
+          renderSosFeed();
+          renderWaGroups();
+          renderSocialThanks();
+          updateStats();
+          showToast(currentLang === 'ur' ? 'بیک اپ ڈیٹا بحال ہو گیا!' : 'Community backup restored successfully!', 'success');
+        } catch (err) {
+          showToast('Invalid backup JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openQrPosterModal() {
+      const appUrl = window.location.href;
+      const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(appUrl)}`;
+      document.getElementById('hospital-qr-img').src = qrApi;
+      document.getElementById('poster-url-label').textContent = appUrl;
+      const modal = document.getElementById('qr-poster-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQrPosterModal() {
+      const modal = document.getElementById('qr-poster-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function sharePosterWhatsApp() {
+      const appUrl = window.location.href;
+      const text = currentLang === 'ur'
+        ? `🩸 *سوات لائف سیور (Swat LifeSaver)* 🩸\nوادی سوات میں ایمرجنسی خون کے عطیہ دہندگان تلاش کرنے یا بطور رضاکار رجسٹر ہونے کے لیے اس 100% مفت ایپ کا لنک استعمال کریں:\n${appUrl}`
+        : `🩸 *Swat LifeSaver — Emergency Blood Donor App* 🩸\nFind urgent blood donors across Swat Valley or register as a volunteer in seconds (100% Free & Non-Profit):\n${appUrl}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function openLegalModal() {
+      const modal = document.getElementById('legal-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLegalModal() {
+      const modal = document.getElementById('legal-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==========================================
+    // INITIALIZATION & RENDERING
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      checkFreeTierCapacity(false);
+      setupPwaManifest();
+      renderBloodPills();
+      renderDonors();
+      renderSosFeed();
+      renderWaGroups();
+      renderSocialThanks();
+      updateStats();
+      enforceDeveloperCredit();
+      pullFromCloudSync(true);
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function setupPwaManifest() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#e11d48"/><path d="M256 96C256 96 144 226 144 312a112 112 0 0 0 224 0c0-86-112-216-112-216z" fill="#ffffff"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+        const manifest = {
+          name: 'Swat LifeSaver — Emergency Blood Donor App',
+          short_name: 'Swat LifeSaver',
+          description: '100% Free & Non-Profit Emergency Blood Donor Finder for Swat Valley by Sayed Qais Shah',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#be123c',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+      } catch (e) {}
+    }
+
+    async function promptInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast(
+            currentLang === 'ur' ? 'سوات لائف سیور ایپ انسٹال ہو رہی ہے!' : 'Installing Swat LifeSaver to your home screen!',
+            'success'
+          );
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast(
+          currentLang === 'ur'
+            ? 'براؤزر مینو (⋮ یا Share) کھولیں اور "Add to Home Screen" پر کلک کریں۔'
+            : 'Open your browser menu (⋮ or Share) and tap "Add to Home Screen" to install free.',
+          'info'
+        );
+      }
+    }
+
+    function renderBloodPills() {
+      const dict = TRANSLATIONS[currentLang];
+      const container = document.getElementById('blood-group-pills');
+      if (!container) return;
+
+      container.innerHTML = BLOOD_GROUPS.map(group => {
+        const isSelected = selectedBloodGroup === group;
+        const label = group === 'ALL' ? dict.allPills : group;
+        return `
+          <button
+            type="button"
+            dir="ltr"
+            onclick="selectBloodGroup('${group}')"
+            class="py-2 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition cursor-pointer ${
+              isSelected
+                ? 'bg-rose-600 text-white border-rose-600 shadow-sm shadow-rose-200'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectBloodGroup(group) {
+      selectedBloodGroup = group;
+      renderBloodPills();
+      renderDonors();
+    }
+
+    function resetFilters() {
+      selectedBloodGroup = 'ALL';
+      document.getElementById('filter-area').value = 'ALL';
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-available').checked = true;
+      const verifiedEl = document.getElementById('filter-verified');
+      if (verifiedEl) verifiedEl.checked = false;
+      renderBloodPills();
+      renderDonors();
+    }
+
+    function renderDonors() {
+      const dict = TRANSLATIONS[currentLang];
+      const areaFilter = document.getElementById('filter-area').value;
+      const searchFilter = document.getElementById('filter-search').value.trim().toLowerCase();
+      const availableOnly = document.getElementById('filter-available').checked;
+      const verifiedOnly = document.getElementById('filter-verified')?.checked || false;
+
+      const filtered = donors.filter(donor => {
+        const cooldownState = getDonorCooldownState(donor);
+        const matchesBlood = selectedBloodGroup === 'ALL' || donor.bloodGroup === selectedBloodGroup;
+        const matchesArea = areaFilter === 'ALL' || donor.area === areaFilter;
+        const matchesAvail = !availableOnly || cooldownState.isAvailable;
+        const matchesVerified = !verifiedOnly || (donor.donationsCount || 0) >= 3;
+        const matchesSearch =
+          !searchFilter ||
+          donor.name.toLowerCase().includes(searchFilter) ||
+          donor.locality.toLowerCase().includes(searchFilter) ||
+          donor.area.toLowerCase().includes(searchFilter);
+        return matchesBlood && matchesArea && matchesAvail && matchesVerified && matchesSearch;
+      });
+
+      const countLabel = document.getElementById('results-count-label');
+      if (countLabel) {
+        countLabel.textContent =
+          currentLang === 'ur'
+            ? `${filtered.length} بلڈ ڈونرز دستیاب ہیں`
+            : `Showing ${filtered.length} matching donor${filtered.length === 1 ? '' : 's'}`;
+      }
+
+      const grid = document.getElementById('donors-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-slate-200 space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+              <i class="fa-solid fa-magnifying-glass-minus text-xl"></i>
+            </div>
+            <h4 class="font-bold text-slate-900">${dict.noDonorsTitle}</h4>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">${dict.noDonorsDesc}</p>
+            <button onclick="switchTab('sos')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition">
+              ${dict.postUrgentBtn}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(donor => {
+        const cooldownState = getDonorCooldownState(donor);
+        const isVerifiedRepeat = (donor.donationsCount || 0) >= 3;
+        const cleanPhone = donor.phone.replace(/[^0-9+]/g, '');
+        const waPhone = formatPakistanWhatsApp(donor.phone);
+        const waMsg = `Assalam-o-Alaikum ${donor.name}, I found your contact on Swat LifeSaver. We urgently need ${donor.bloodGroup} blood in ${donor.area}, Swat. Are you available to donate?`;
+        const statusText = cooldownState.isAvailable
+          ? dict.readyBadge
+          : `${dict.cooldownBadge}${cooldownState.remainingDays > 0 ? ` (${cooldownState.remainingDays}${dict.daysLeftUnit})` : ''}`;
+
+        return `
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div dir="ltr" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600 to-red-700 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-rose-200 shrink-0">
+                    ${donor.bloodGroup}
+                  </div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${escapeHtml(donor.name)}</h4>
+                      ${isVerifiedRepeat ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200"><i class="fa-solid fa-circle-check text-sky-600"></i>${dict.verifiedBadge}</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium flex items-center gap-1 mt-0.5">
+                      <i class="fa-solid fa-location-dot text-rose-500"></i> ${escapeHtml(donor.area)}
+                      <span class="text-slate-300">•</span>
+                      <span class="text-[11px] text-emerald-600 font-semibold">${escapeHtml(donor.lastActiveLabel || dict.activeRecently)}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="toggleDonorAvailability(${donor.id})"
+                  title="Click to toggle 90-day cooldown / ready status"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0 ${
+                    cooldownState.isAvailable
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-amber-50 text-amber-700 border border-amber-200'
+                  }"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full ${cooldownState.isAvailable ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                  <span>${statusText}</span>
+                </button>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-400">${dict.villageLabel}</span>
+                  <span class="font-semibold text-slate-700 text-end">${escapeHtml(donor.locality)}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-400">${dict.contactLabel}</span>
+                  <span dir="ltr" class="font-bold text-slate-900">${escapeHtml(donor.phone)}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-400">${dict.donationsLabel}</span>
+                  <span class="font-semibold text-rose-600">${donor.donationsCount} ${dict.timesUnit}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <a href="tel:${cleanPhone}" class="py-2 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-phone"></i> <span>${dict.btnCall}</span>
+              </a>
+              <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="py-2 px-2.5 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                <i class="fa-brands fa-whatsapp text-sm"></i> <span>${dict.btnWhatsapp}</span>
+              </a>
+              <button type="button" onclick="openContactModal(${donor.id})" class="py-2 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs flex items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-circle-info"></i> <span>${dict.btnDetails}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function enforceDeveloperCredit() {
+      const creditEl = document.getElementById('developer-credit');
+      if (creditEl && !creditEl.textContent.includes('Sayed Qais Shah')) {
+        creditEl.innerHTML = `<i class="fa-solid fa-code text-rose-600"></i> <span>Developed by:</span> <span class="text-rose-700 tracking-wide">Sayed Qais Shah</span>`;
+      }
+    }
+
+    function toggleAddThanksForm() {
+      const form = document.getElementById('add-thanks-form');
+      if (form) form.classList.toggle('hidden');
+    }
+
+    function handleAddThanks(event) {
+      event.preventDefault();
+      const name = document.getElementById('thanks-name').value.trim();
+      const role = document.getElementById('thanks-role').value.trim();
+      const note = document.getElementById('thanks-note').value.trim();
+      if (!name || !note) return;
+
+      socialThanks.unshift({
+        id: Date.now(),
+        name,
+        role: role || (currentLang === 'ur' ? 'سماجی تعاون' : 'Social Supporter'),
+        note
+      });
+
+      persistAppData();
+      document.getElementById('add-thanks-form').reset();
+      toggleAddThanksForm();
+      renderSocialThanks();
+      showToast(
+        currentLang === 'ur' ? `${name} کا شکریہ شامل کر دیا گیا ہے۔` : `Added thanks for ${name}!`,
+        'success'
+      );
+    }
+
+    function removeSocialThanks(id) {
+      socialThanks = socialThanks.filter(item => item.id !== id);
+      persistAppData();
+      renderSocialThanks();
+      showToast(
+        currentLang === 'ur' ? 'شکریہ اندراج حذف کر دیا گیا۔' : 'Thanks entry removed.',
+        'info'
+      );
+    }
+
+    function renderSocialThanks() {
+      const dict = TRANSLATIONS[currentLang];
+      const grid = document.getElementById('social-thanks-grid');
+      if (!grid) return;
+
+      if (socialThanks.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-xl p-3.5 border border-slate-200 text-xs text-slate-500 text-center">
+            ${currentLang === 'ur' ? 'ابھی کوئی شکریہ شامل نہیں کیا گیا۔' : 'No social thanks added yet.'}
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = socialThanks.map(item => `
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h5 class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">
+                <i class="fa-solid fa-heart text-rose-500 mx-1"></i>${escapeHtml(item.name)}
+              </h5>
+              <button
+                type="button"
+                onclick="removeSocialThanks(${item.id})"
+                title="${dict.removeThanksTitle}"
+                class="text-slate-400 hover:text-rose-600 text-xs px-1 transition cursor-pointer"
+              >
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <p class="text-[11px] font-semibold text-rose-600 mt-0.5">${escapeHtml(item.role)}</p>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.note)}</p>
+        </div>
+      `).join('');
+    }
+
+    function handleDonorRegistration(event) {
+      event.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const bloodGroup = document.getElementById('reg-blood').value;
+      const phone = document.getElementById('reg-phone').value.trim();
+      const area = document.getElementById('reg-area').value;
+      const locality = document.getElementById('reg-locality').value.trim();
+      const age = parseInt(document.getElementById('reg-age').value, 10) || 25;
+      const status = document.getElementById('reg-status').value;
+
+      if (!name || !bloodGroup || !phone || !locality) return;
+
+      const phoneDigits = phone.replace(/[^0-9]/g, '');
+      if (phoneDigits.length < 10) {
+        showToast(
+          currentLang === 'ur' ? 'براہ کرم درست 11 ہندسوں کا موبائل نمبر درج کریں۔' : 'Please enter a valid mobile/WhatsApp number (at least 10 digits).',
+          'error'
+        );
+        return;
+      }
+
+      const isAvailableNow = status === 'available';
+      const normalizedKey = normalizePhoneKey(phone);
+      const existingDonor = donors.find(d => normalizePhoneKey(d.phone) === normalizedKey);
+
+      if (existingDonor) {
+        existingDonor.name = name;
+        existingDonor.bloodGroup = bloodGroup;
+        existingDonor.phone = phone;
+        existingDonor.area = area;
+        existingDonor.locality = locality;
+        existingDonor.age = age;
+        existingDonor.available = isAvailableNow;
+        existingDonor.lastDonatedAt = isAvailableNow ? null : Date.now();
+        existingDonor.lastActiveLabel = 'Updated today';
+        persistAppData();
+        document.getElementById('donor-register-form').reset();
+        updateStats();
+        selectedBloodGroup = bloodGroup;
+        renderBloodPills();
+        renderDonors();
+        switchTab('find');
+        showToast(
+          currentLang === 'ur' ? `${name} کی موجودہ پروفائل اپ ڈیٹ کر دی گئی ہے۔` : `Updated existing donor profile for ${name}!`,
+          'success'
+        );
+        return;
+      }
+
+      const newDonor = {
+        id: Date.now(),
+        name,
+        bloodGroup,
+        phone,
+        area,
+        locality,
+        age,
+        available: isAvailableNow,
+        lastDonatedAt: isAvailableNow ? null : Date.now(),
+        lastActiveLabel: 'Active today',
+        donationsCount: 1
+      };
+
+      donors.unshift(newDonor);
+      persistAppData();
+      document.getElementById('donor-register-form').reset();
+
+      updateStats();
+      selectedBloodGroup = bloodGroup;
+      renderBloodPills();
+      renderDonors();
+      switchTab('find');
+      showToast(`JazakAllah ${name}! You are now registered as a ${bloodGroup} donor in ${area}.`, 'success');
+    }
+
+    function toggleDonorAvailability(donorId) {
+      const donor = donors.find(d => d.id === donorId);
+      if (!donor) return;
+      const currentState = getDonorCooldownState(donor);
+      if (currentState.isAvailable) {
+        donor.available = false;
+        donor.lastDonatedAt = Date.now();
+        donor.lastActiveLabel = 'Donated today';
+      } else {
+        donor.available = true;
+        donor.lastDonatedAt = null;
+        donor.lastActiveLabel = 'Active today';
+      }
+      persistAppData();
+      updateStats();
+      renderDonors();
+      showToast(
+        donor.available
+          ? `${donor.name} is now marked Ready to Donate.`
+          : `${donor.name} placed in automatic 90-day recovery cooldown.`,
+        'info'
+      );
+    }
+
+    function pruneExpiredSosRequests() {
+      const expiryMs = SOS_EXPIRY_HOURS * 60 * 60 * 1000;
+      const beforeCount = sosRequests.length;
+      sosRequests = sosRequests.filter(req => {
+        if (!req.createdAt) return true;
+        return (Date.now() - req.createdAt) < expiryMs;
+      });
+      if (sosRequests.length !== beforeCount) {
+        persistAppData();
+      }
+    }
+
+    function formatSosTimeInfo(req, dict) {
+      if (!req.createdAt) {
+        return { postedText: req.timeAgo || 'Just now', expiresText: `${dict.expiresInPrefix} 24${dict.hoursShort}` };
+      }
+      const elapsedMs = Math.max(0, Date.now() - req.createdAt);
+      const elapsedMins = Math.floor(elapsedMs / 60000);
+      const postedText = elapsedMins < 1
+        ? (currentLang === 'ur' ? 'ابھی' : 'Just now')
+        : elapsedMins < 60
+          ? (currentLang === 'ur' ? `${elapsedMins} منٹ پہلے` : `${elapsedMins}m ago`)
+          : (currentLang === 'ur' ? `${Math.floor(elapsedMins / 60)} گھنٹے پہلے` : `${Math.floor(elapsedMins / 60)}h ago`);
+      const remainingHours = Math.max(1, Math.ceil((SOS_EXPIRY_HOURS * 3600000 - elapsedMs) / 3600000));
+      return {
+        postedText,
+        expiresText: `${dict.expiresInPrefix} ${remainingHours}${dict.hoursShort}`
+      };
+    }
+
+    function renderSosFeed() {
+      pruneExpiredSosRequests();
+      const dict = TRANSLATIONS[currentLang];
+      const container = document.getElementById('sos-feed');
+      document.getElementById('sos-badge').textContent = sosRequests.length;
+      document.getElementById('stat-sos-count').textContent = sosRequests.length;
+
+      if (sosRequests.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200">
+            <p class="text-sm font-semibold text-slate-600">${dict.noSosMsg}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sosRequests.map(req => {
+        const cleanPhone = req.phone.replace(/[^0-9+]/g, '');
+        const timeInfo = formatSosTimeInfo(req, dict);
+        const waShareMessage = currentLang === 'ur'
+          ? `🚨 *ہنگامی خون کی ضرورت (سوات لائف سیور)* 🚨\n🩸 بلڈ گروپ: *${req.bloodGroup}* (${req.units} بوتلیں)\n🏥 ہسپتال: *${req.hospital}*\n👤 رابطہ: ${req.patient}\n📞 فون: *${req.phone}*\n${req.note ? `📝 نوٹ: ${req.note}\n` : ''}\nبراہ کرم انسانی ہمدردی کے تحت اس پیغام کو سوات کے گروپس میں شیئر کریں۔`
+          : `🚨 *URGENT BLOOD APPEAL — SWAT LIFESAVER* 🚨\n🩸 Blood Needed: *${req.bloodGroup}* (${req.units} ${req.units > 1 ? 'Units' : 'Unit'})\n🏥 Hospital: *${req.hospital}*\n👤 Attendant: ${req.patient}\n📞 Contact: *${req.phone}*\n${req.note ? `📝 Case Note: ${req.note}\n` : ''}\nPlease share in Swat Valley WhatsApp groups to help save a life!`;
+
+        return `
+          <div class="bg-white rounded-3xl p-5 border-s-4 border-s-rose-600 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div dir="ltr" class="w-13 h-13 px-3 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 font-black text-lg flex flex-col items-center justify-center shrink-0">
+                <span>${req.bloodGroup}</span>
+                <span class="text-[10px] font-bold uppercase text-rose-500">${req.units} ${req.units > 1 ? 'Units' : 'Unit'}</span>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-100 text-rose-700">${dict.urgentTag}</span>
+                  <span class="text-xs text-slate-500 font-medium"><i class="fa-regular fa-clock mx-1"></i>${timeInfo.postedText}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80">${timeInfo.expiresText}</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base mt-1">${escapeHtml(req.hospital)}</h4>
+                <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(req.patient)} • <strong dir="ltr" class="text-slate-800">${escapeHtml(req.phone)}</strong></p>
+                ${req.note ? `<p class="text-xs text-slate-500 italic mt-1">"${escapeHtml(req.note)}"</p>` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 shrink-0">
+              <a href="tel:${cleanPhone}" class="flex-1 sm:flex-initial w-full sm:w-auto px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-phone"></i> <span>${dict.btnRespond}</span>
+              </a>
+              <a href="https://wa.me/?text=${encodeURIComponent(waShareMessage)}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial w-full sm:w-auto px-3.5 py-2 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+                <i class="fa-brands fa-whatsapp text-sm"></i> <span>${dict.btnShareWa}</span>
+              </a>
+              <button onclick="resolveSos(${req.id})" class="w-full sm:w-auto px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-xl transition">
+                <i class="fa-solid fa-check mx-1"></i> <span>${dict.btnFulfilled}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleSosSubmit(event) {
+      event.preventDefault();
+      const patient = document.getElementById('sos-patient').value.trim();
+      const bloodGroup = document.getElementById('sos-blood').value;
+      const units = parseInt(document.getElementById('sos-units').value, 10) || 1;
+      const hospital = document.getElementById('sos-hospital').value;
+      const phone = document.getElementById('sos-phone').value.trim();
+      const note = document.getElementById('sos-note').value.trim();
+
+      sosRequests.unshift({
+        id: Date.now(),
+        patient,
+        bloodGroup,
+        units,
+        hospital,
+        phone,
+        note,
+        createdAt: Date.now()
+      });
+
+      persistAppData();
+      document.getElementById('sos-form').reset();
+      renderSosFeed();
+      showToast(`Urgent ${bloodGroup} appeal broadcasted for ${hospital} (active for 24 hours)!`, 'success');
+    }
+
+    function resolveSos(id) {
+      sosRequests = sosRequests.filter(item => item.id !== id);
+      persistAppData();
+      renderSosFeed();
+      showToast('Emergency request marked as fulfilled. Thank you Swat donors!', 'success');
+    }
+
+    function toggleAddGroupForm() {
+      const form = document.getElementById('add-wa-group-form');
+      if (form) form.classList.toggle('hidden');
+    }
+
+    function handleAddWaGroup(event) {
+      event.preventDefault();
+      const name = document.getElementById('wa-group-name').value.trim();
+      const area = document.getElementById('wa-group-area').value;
+      const inviteLink = document.getElementById('wa-group-link').value.trim();
+      const adminPhone = document.getElementById('wa-group-admin').value.trim();
+      if (!name || !adminPhone) return;
+
+      waGroups.unshift({
+        id: Date.now(),
+        name,
+        area,
+        inviteLink,
+        adminPhone,
+        note: `Community WhatsApp blood donor group serving ${area}.`
+      });
+
+      persistAppData();
+      document.getElementById('add-wa-group-form').reset();
+      toggleAddGroupForm();
+      renderWaGroups();
+      showToast(
+        currentLang === 'ur' ? `${name} گروپ ڈائریکٹری میں شامل ہو گیا ہے!` : `${name} added to Swat WhatsApp Groups!`,
+        'success'
+      );
+    }
+
+    function renderWaGroups() {
+      const dict = TRANSLATIONS[currentLang];
+      const grid = document.getElementById('wa-groups-grid');
+      if (!grid) return;
+
+      grid.innerHTML = waGroups.map(group => {
+        const waAdmin = formatPakistanWhatsApp(group.adminPhone);
+        const adminHelpMsg = `Assalam-o-Alaikum, I am contacting ${group.name} from Swat LifeSaver app. We need emergency blood assistance in ${group.area}.`;
+        const inviteMembersMsg = currentLang === 'ur'
+          ? `السلام علیکم *${group.name}* کے تمام رضاکاروں!\nوادی سوات میں مریضوں کی فوری مدد کے لیے ہم نے ایک 100% مفت بلڈ ڈونر ایپ (*Swat LifeSaver*) بنائی ہے۔ براہ کرم اپنا نام اور بلڈ گروپ اس لنک پر رجسٹر کریں تاکہ ضرورت مند فیملیز آپ سے فوری رابطہ کر سکیں:\n${window.location.href}`
+          : `Assalam-o-Alaikum *${group.name}* volunteers!\nTo help patients across Swat Valley find blood within seconds, please register your blood group in our 100% free *Swat LifeSaver* directory:\n${window.location.href}`;
+
+        const primaryAction = group.inviteLink
+          ? `<a href="${escapeHtml(group.inviteLink)}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+               <i class="fa-brands fa-whatsapp text-sm"></i> <span>${dict.waJoinGroupBtn}</span>
+             </a>`
+          : `<a href="https://wa.me/${waAdmin}?text=${encodeURIComponent(adminHelpMsg)}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+               <i class="fa-brands fa-whatsapp text-sm"></i> <span>${dict.waMsgAdminBtn}</span>
+             </a>`;
+
+        return `
+          <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/90 flex flex-col justify-between gap-3.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  <i class="fa-solid fa-location-dot mx-1"></i>${escapeHtml(group.area)}
+                </span>
+                <span dir="ltr" class="text-[11px] font-semibold text-slate-500">${escapeHtml(group.adminPhone)}</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(group.name)}</h4>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(group.note)}</p>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              ${primaryAction}
+              <a href="https://wa.me/?text=${encodeURIComponent(inviteMembersMsg)}" target="_blank" rel="noopener noreferrer" class="w-full py-1.5 px-3 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-share-nodes"></i> <span>${dict.waShareRegLinkBtn}</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabName) {
+      ['find', 'register', 'sos'].forEach(name => {
+        const view = document.getElementById(`view-${name}`);
+        const btn = document.getElementById(`tab-${name}`);
+        if (name === tabName) {
+          view.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-rose-600', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          view.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-rose-600', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total-donors').textContent = donors.length;
+      document.getElementById('stat-available-donors').textContent = donors.filter(d => getDonorCooldownState(d).isAvailable).length;
+    }
+
+    function openContactModal(donorId) {
+      const donor = donors.find(d => d.id === donorId);
+      if (!donor) return;
+
+      const dict = TRANSLATIONS[currentLang];
+      const cooldownState = getDonorCooldownState(donor);
+      currentModalDonorId = donor.id;
+      currentModalPhone = donor.phone;
+      const cleanPhone = donor.phone.replace(/[^0-9+]/g, '');
+      const waPhone = formatPakistanWhatsApp(donor.phone);
+
+      document.getElementById('modal-blood-badge').textContent = donor.bloodGroup;
+      document.getElementById('modal-donor-name').textContent = donor.name;
+      document.getElementById('modal-donor-location').innerHTML = `<i class="fa-solid fa-location-dot text-rose-500"></i> ${escapeHtml(donor.locality)}, ${escapeHtml(donor.area)}`;
+      document.getElementById('modal-donor-phone').textContent = donor.phone;
+      document.getElementById('modal-donor-status').textContent = cooldownState.isAvailable
+        ? (currentLang === 'ur' ? 'ابھی دستیاب' : 'Available Now')
+        : `${dict.cooldownBadge} (${cooldownState.remainingDays} ${dict.daysLeftUnit})`;
+      document.getElementById('modal-donor-status').className = cooldownState.isAvailable ? 'font-semibold text-emerald-600' : 'font-semibold text-amber-600';
+      document.getElementById('modal-donor-age').textContent = `${donor.age} years`;
+      document.getElementById('modal-donor-last-donated').textContent = donor.lastDonatedAt
+        ? new Date(donor.lastDonatedAt).toLocaleDateString()
+        : (currentLang === 'ur' ? '3 ماہ سے قبل' : 'Over 90 days ago');
+
+      document.getElementById('modal-call-btn').href = `tel:${cleanPhone}`;
+      document.getElementById('modal-wa-btn').href = `https://wa.me/${waPhone}?text=${encodeURIComponent(`Assalam-o-Alaikum ${donor.name}, we urgently need ${donor.bloodGroup} blood in Swat. Are you available to donate?`)}`;
+
+      const modal = document.getElementById('contact-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function recordDonorDonation() {
+      if (!currentModalDonorId) return;
+      const donor = donors.find(d => d.id === currentModalDonorId);
+      if (!donor) return;
+
+      donor.donationsCount = (donor.donationsCount || 0) + 1;
+      donor.available = false;
+      donor.lastDonatedAt = Date.now();
+      donor.lastActiveLabel = 'Donated today';
+
+      persistAppData();
+      updateStats();
+      renderDonors();
+      closeModal();
+      showToast(
+        currentLang === 'ur'
+          ? `جزاک اللہ! ${donor.name} کا عطیہ درج ہو گیا اور 90 دن کا وقفہ شروع ہو گیا۔`
+          : `JazakAllah! Logged donation for ${donor.name} and started 90-day recovery cooldown.`,
+        'success'
+      );
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('contact-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyDonorNumber() {
+      if (!currentModalPhone) return;
+      const tempInput = document.createElement('input');
+      tempInput.value = currentModalPhone;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${currentModalPhone} to clipboard!`, 'success');
+      } catch (err) {
+        showToast('Could not copy number automatically.', 'error');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-triangle-exclamation text-rose-400',
+        info: 'fa-circle-info text-sky-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+        <span>${escapeHtml(message)}</span>
+      `;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
