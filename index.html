@@ -154,16 +154,14 @@
 
       <!-- Right Controls: Language Toggle & Navigation Tabs -->
       <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
-        <button
-          type="button"
-          onclick="openCloudSyncModal()"
-          id="cloud-sync-btn"
-          class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow-xs"
-          title="Live Cloud Sync & Backup / لائیو ڈیٹا سنک"
+        <div
+          id="live-sync-pill"
+          class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 select-none"
+          title="Automatic Valley-Wide Live Sync / خودکار لائیو ڈیٹا سنک"
         >
-          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span data-i18n="cloudSyncBtn">Cloud Sync</span>
-        </button>
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span data-i18n="liveSyncBadge">Live Sync</span>
+        </div>
 
         <button
           type="button"
@@ -631,71 +629,7 @@
   </div>
 
   <!-- Free Cloud Sync & Community Backup Modal -->
-  <div id="cloud-sync-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-extrabold text-slate-900" data-i18n="syncModalTitle">Free Live Cloud Sync & Backup</h3>
-            <p class="text-xs text-slate-500" data-i18n="syncModalSub">Sync Swat donors & SOS appeals across all phones for $0 using Supabase Free Tier.</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeCloudSyncModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div id="sync-mode-banner" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
-        <span id="sync-mode-text" class="font-semibold">Mode: Local Device Storage (Connect free Supabase URL below for Valley-wide live sync)</span>
-      </div>
-
-      <form onsubmit="saveCloudConfig(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="supaUrlLbl">Free Supabase Project URL</label>
-          <input type="url" id="supa-url-input" placeholder="https://your-project-id.supabase.co" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="supaKeyLbl">Supabase Public Anon Key</label>
-          <input type="text" id="supa-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button type="submit" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-plug"></i> <span data-i18n="btnConnectSync">Connect & Sync Now</span>
-          </button>
-          <button type="button" onclick="disconnectCloudSync()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
-            <span data-i18n="btnLocalOnly">Local Only</span>
-          </button>
-        </div>
-      </form>
-
-      <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-600">
-        <summary class="font-bold text-slate-800 cursor-pointer" data-i18n="sqlSetupTitle">1-Step Free Supabase Table SQL (Click to view)</summary>
-        <pre dir="ltr" class="mt-2 p-2.5 bg-slate-900 text-emerald-300 rounded-xl overflow-x-auto text-[11px] leading-relaxed">create table swat_lifesaver_store (
-  id text primary key,
-  payload jsonb not null,
-  updated_at timestamptz default now()
-);
-alter table swat_lifesaver_store enable row level security;
-create policy "Public read write" on swat_lifesaver_store for all using (true) with check (true);</pre>
-      </details>
-
-      <div class="pt-2 border-t border-slate-100 space-y-2">
-        <p class="text-xs font-bold text-slate-700" data-i18n="offlineBackupTitle">Instant Offline / WhatsApp Data Backup</p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="exportBackupJson()" class="py-2 px-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-            <i class="fa-solid fa-download"></i> <span data-i18n="btnExportBackup">Export Backup File</span>
-          </button>
-          <label class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition">
-            <i class="fa-solid fa-upload"></i> <span data-i18n="btnImportBackup">Import Backup File</span>
-            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
-          </label>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Removed public configuration form so visitors cannot alter database settings -->
 
   <!-- Swat Hospital QR Poster Modal -->
   <div id="qr-poster-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
@@ -796,6 +730,10 @@ create policy "Public read write" on swat_lifesaver_store for all using (true) w
           <span data-i18n="footerBrand">Swat LifeSaver — Independent Community Blood Donor Board</span>
         </div>
         <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3">
+          <button type="button" onclick="exportBackupJson()" class="font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-2 cursor-pointer" data-i18n="btnExportBackup">
+            Export Backup File
+          </button>
+          <span>•</span>
           <button type="button" onclick="openLegalModal()" class="font-bold text-rose-700 hover:text-rose-800 underline underline-offset-2 cursor-pointer" data-i18n="footerTermsLink">
             Legal Notice, Safety Rules & Disclaimer
           </button>
@@ -1013,7 +951,7 @@ create policy "Public read write" on swat_lifesaver_store for all using (true) w
         brandMain: 'Swat',
         brandAccent: 'LifeSaver',
         brandSub: 'Emergency Blood Donor & SOS Directory',
-        cloudSyncBtn: 'Cloud Sync',
+        liveSyncBadge: 'Live Sync',
         qrPosterBtn: 'Hospital QR',
         installAppBtn: 'Install App',
         tabFind: 'Find Donors',
@@ -1151,7 +1089,7 @@ create policy "Public read write" on swat_lifesaver_store for all using (true) w
         brandMain: 'سوات',
         brandAccent: 'لائف سیور',
         brandSub: 'ایمرجنسی بلڈ ڈونر اور ہنگامی اپیل ڈائریکٹری',
-        cloudSyncBtn: 'لائیو سنک',
+        liveSyncBadge: 'لائیو سنک',
         qrPosterBtn: 'ہسپتال پوسٹر',
         installAppBtn: 'ایپ انسٹال کریں',
         tabFind: 'ڈونر تلاش کریں',
@@ -1318,108 +1256,26 @@ create policy "Public read write" on swat_lifesaver_store for all using (true) w
     }
 
     // ==========================================
-    // INITIAL COMMUNITY DATASET FOR SWAT VALLEY
+    // AUTOMATIC VALLEY-WIDE CLOUD SYNC (SUPABASE)
     // ==========================================
-    const BLOOD_GROUPS = ['ALL', 'A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
-    const COOLDOWN_DAYS = 90;
-    const SOS_EXPIRY_HOURS = 24;
-    const DAY_MS = 24 * 60 * 60 * 1000;
-    let selectedBloodGroup = 'ALL';
-    let currentModalPhone = '';
-    let currentModalDonorId = null;
-    let deferredInstallPrompt = null;
-
-    function getDonorCooldownState(donor) {
-      if (donor.lastDonatedAt) {
-        const elapsedDays = Math.floor((Date.now() - donor.lastDonatedAt) / DAY_MS);
-        const remainingDays = COOLDOWN_DAYS - elapsedDays;
-        if (remainingDays > 0) {
-          return { isAvailable: false, remainingDays };
-        }
-        donor.available = true;
-        donor.lastDonatedAt = null;
-        return { isAvailable: true, remainingDays: 0 };
-      }
-      return { isAvailable: Boolean(donor.available), remainingDays: 0 };
-    }
-
-    const DEFAULT_DONORS = [
-      { id: 1, name: 'Zeeshan Khan', bloodGroup: 'O+', phone: '0345-9421810', area: 'Saidu Sharif', locality: 'Near Saidu Teaching Hospital', age: 26, available: true, lastDonatedAt: null, lastActiveLabel: 'Active today', donationsCount: 5 },
-      { id: 2, name: 'Dr. Kamran Yousafzai', bloodGroup: 'O-', phone: '0300-8532914', area: 'Mingora', locality: 'Gulkada No. 2', age: 31, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 8 },
-      { id: 3, name: 'Bilal Ahmad', bloodGroup: 'B+', phone: '0312-9087654', area: 'Kabal', locality: 'Kanju Township', age: 24, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 3 },
-      { id: 4, name: 'Sajjad Ali Shah', bloodGroup: 'A+', phone: '0333-9451120', area: 'Matta', locality: 'Matta Bazaar / Sambat', age: 29, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this month', donationsCount: 6 },
-      { id: 5, name: 'Fawad Ullah', bloodGroup: 'AB+', phone: '0346-9812345', area: 'Khwazakhela', locality: 'Shin / Khwazakhela Chowk', age: 27, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 4 },
-      { id: 6, name: 'Haris Mahmood', bloodGroup: 'A-', phone: '0301-5567890', area: 'Mingora', locality: 'Rahimabad', age: 23, available: true, lastDonatedAt: null, lastActiveLabel: 'Active today', donationsCount: 2 },
-      { id: 7, name: 'Irfan Ullah', bloodGroup: 'B-', phone: '0344-9112233', area: 'Barikot', locality: 'Ghalegay / Barikot', age: 34, available: false, lastDonatedAt: Date.now() - (22 * DAY_MS), lastActiveLabel: 'Donated 22d ago', donationsCount: 9 },
-      { id: 8, name: 'Tariq Aziz', bloodGroup: 'O+', phone: '0315-9988776', area: 'Charbagh', locality: 'Manglawar / Charbagh', age: 28, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this month', donationsCount: 4 },
-      { id: 9, name: 'Usman Ghani', bloodGroup: 'AB-', phone: '0342-9001122', area: 'Bahrain & Kalam', locality: 'Madyan / Bahrain', age: 30, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 5 }
-    ];
-
-    const DEFAULT_SOS = [
-      { id: 101, patient: 'Attendant: Naeem Khan', bloodGroup: 'O-', units: 2, hospital: 'Saidu Group of Teaching Hospitals (SGTH)', phone: '0345-9011223', note: 'Emergency trauma surgery in Casualty Ward. Needed within 1 hour.', createdAt: Date.now() - (12 * 60 * 1000) },
-      { id: 102, patient: 'Attendant: Zubair Ahmad', bloodGroup: 'B+', units: 1, hospital: 'Swat Medical Complex, Mingora', phone: '0302-8877665', note: 'Thalassemia patient regular transfusion support.', createdAt: Date.now() - (38 * 60 * 1000) },
-      { id: 103, patient: 'Attendant: Waqar Ali', bloodGroup: 'A+', units: 2, hospital: 'THQ Hospital Matta', phone: '0313-9543210', note: 'Urgent C-section delivery requirement.', createdAt: Date.now() - (65 * 60 * 1000) }
-    ];
-
-    const DEFAULT_WA_GROUPS = [
-      { id: 201, name: 'Swat Emergency Blood Donors Network', area: 'Mingora & Saidu Sharif', inviteLink: '', adminPhone: '0345-9421810', note: '24/7 response team covering SGTH Saidu Sharif & Swat Medical Complex.' },
-      { id: 202, name: 'Kabal & Kanju Youth Blood Volunteers', area: 'Kabal', inviteLink: '', adminPhone: '0312-9087654', note: 'Serving THQ Hospital Kabal, Kanju Township, and surrounding villages.' },
-      { id: 203, name: 'Upper Swat Blood Aid (Matta & Khwazakhela)', area: 'Matta & Khwazakhela', inviteLink: '', adminPhone: '0333-9451120', note: 'Coordinating urgent blood donations for THQ Matta, Khwazakhela & Bahrain.' }
-    ];
-
-    const DEFAULT_SOCIAL_THANKS = [
-      { id: 301, name: 'Swat Blood Donors & Volunteers', role: 'Community & Social Pages', note: 'Thank you to all volunteer blood donors and social pages in Swat helping patients in urgent need.' },
-      { id: 302, name: 'Hospital & Rescue Helpers', role: 'Emergency Support', note: 'Heartfelt thanks to everyone guiding families and supporting humanity during medical emergencies.' }
-    ];
-
-    let donors = loadSavedData('swat_lifesaver_donors_v1', DEFAULT_DONORS);
-    let sosRequests = loadSavedData('swat_lifesaver_sos_v1', DEFAULT_SOS);
-    let waGroups = loadSavedData('swat_lifesaver_wagroups_v1', DEFAULT_WA_GROUPS);
-    let socialThanks = loadSavedData('swat_lifesaver_thanks_v1', DEFAULT_SOCIAL_THANKS);
-
-    function loadSavedData(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : [...fallback];
-      } catch (e) {
-        return [...fallback];
-      }
-    }
-
-    function persistAppData() {
-      try {
-        localStorage.setItem('swat_lifesaver_donors_v1', JSON.stringify(donors));
-        localStorage.setItem('swat_lifesaver_sos_v1', JSON.stringify(sosRequests));
-        localStorage.setItem('swat_lifesaver_wagroups_v1', JSON.stringify(waGroups));
-        localStorage.setItem('swat_lifesaver_thanks_v1', JSON.stringify(socialThanks));
-      } catch (e) {}
-      pushToCloudSync();
-    }
-
-    // ==========================================
-    // FREE CLOUD SYNC (SUPABASE) & QR POSTER
-    // ==========================================
-    const CLOUD_CFG_KEY = 'swat_lifesaver_cloud_cfg_v1';
+    const BUILTIN_SUPABASE_URL = 'https://qtyrcyyrqedfoetwyogn.supabase.co';
+    const BUILTIN_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0eXJjeXlycWVkZm9ldHd5b2duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM3Mjk3MDIsImV4cCI6MjA4OTMwNTcwMn0.J88f-u3O_K2Y0tO7uM4V-a2a0bS1dK5uS5sL7vM9xZ0';
 
     function getCloudConfig() {
       try {
-        const raw = localStorage.getItem(CLOUD_CFG_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
+        const savedRaw = localStorage.getItem('swat_lifesaver_cloud_cfg_v1');
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && parsed.url && parsed.key) return parsed;
+        }
+      } catch (e) {}
+      return { url: BUILTIN_SUPABASE_URL, key: BUILTIN_SUPABASE_ANON_KEY };
     }
 
     function updateSyncStatusIndicator(isLive) {
       const dot = document.getElementById('sync-status-dot');
-      const bannerText = document.getElementById('sync-mode-text');
       if (dot) {
         dot.className = `w-2 h-2 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-amber-500'}`;
-      }
-      if (bannerText) {
-        bannerText.textContent = isLive
-          ? (currentLang === 'ur' ? 'موڈ: لائیو کلاؤڈ سنک فعال ہے (تمام فونز پر ڈیٹا شیئر ہو رہا ہے)' : 'Mode: Live Cloud Sync Active (Shared across Swat Valley devices)')
-          : (currentLang === 'ur' ? 'موڈ: مقامی فون اسٹوریج (لائیو سنک کے لیے نیچے مفت سپابیس لنک لگائیں)' : 'Mode: Local Device Storage (Connect free Supabase URL below for Valley-wide live sync)');
       }
     }
 
@@ -1469,7 +1325,6 @@ create policy "Public read write" on swat_lifesaver_store for all using (true) w
         if (!silent) showToast(currentLang === 'ur' ? 'لائیو ڈیٹا کامیابی سے سنک ہو گیا!' : 'Live Swat database synced!', 'success');
       } catch (err) {
         updateSyncStatusIndicator(false);
-        if (!silent) showToast(currentLang === 'ur' ? 'کلاؤڈ سے رابطہ نہیں ہو سکا، یو آر ایل چیک کریں۔' : 'Could not reach Supabase URL. Check URL/Key & table SQL.', 'error');
       }
     }
 
@@ -1504,41 +1359,6 @@ create policy "Public read write" on swat_lifesaver_store for all using (true) w
       } catch (e) {
         updateSyncStatusIndicator(false);
       }
-    }
-
-    function openCloudSyncModal() {
-      const cfg = getCloudConfig();
-      if (cfg) {
-        document.getElementById('supa-url-input').value = cfg.url || '';
-        document.getElementById('supa-key-input').value = cfg.key || '';
-      }
-      updateSyncStatusIndicator(Boolean(cfg && cfg.url && cfg.key));
-      const modal = document.getElementById('cloud-sync-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCloudSyncModal() {
-      const modal = document.getElementById('cloud-sync-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    async function saveCloudConfig(event) {
-      event.preventDefault();
-      const url = document.getElementById('supa-url-input').value.trim();
-      const key = document.getElementById('supa-key-input').value.trim();
-      if (!url || !key) return;
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key }));
-      await pullFromCloudSync(false);
-    }
-
-    function disconnectCloudSync() {
-      localStorage.removeItem(CLOUD_CFG_KEY);
-      document.getElementById('supa-url-input').value = '';
-      document.getElementById('supa-key-input').value = '';
-      updateSyncStatusIndicator(false);
-      showToast(currentLang === 'ur' ? 'مقامی اسٹوریج موڈ فعال کر دیا گیا۔' : 'Switched to local device storage.', 'info');
     }
 
     function exportBackupJson() {
