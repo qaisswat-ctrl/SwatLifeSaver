@@ -12,9 +12,9 @@
   <meta property="og:title" content="Swat LifeSaver — Emergency Blood Donor & SOS Directory" />
   <meta property="og:description" content="Find verified emergency blood donors across Swat Valley or register as a volunteer in seconds. 100% Free & Non-Profit (English & اردو) by Sayed Qais Shah." />
   <meta property="og:url" content="https://qaisswat-ctrl.github.io/SwatLifeSaver/" />
-  <meta property="og:image" content="https://qaisswat-ctrl.github.io/SwatLifeSaver/og-preview.png" />
-  <meta property="og:image:secure_url" content="https://qaisswat-ctrl.github.io/SwatLifeSaver/og-preview.png" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://qaisswat-ctrl.github.io/SwatLifeSaver/og-preview.jpg" />
+  <meta property="og:image:secure_url" content="https://qaisswat-ctrl.github.io/SwatLifeSaver/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Swat LifeSaver — Emergency Blood Donor & SOS Directory" />
@@ -23,7 +23,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Swat LifeSaver — Emergency Blood Donor & SOS Directory" />
   <meta name="twitter:description" content="100% free & non-profit emergency blood donor and hospital SOS directory for Swat Valley (English & اردو), developed by Sayed Qais Shah." />
-  <meta name="twitter:image" content="https://qaisswat-ctrl.github.io/SwatLifeSaver/og-preview.png" />
+  <meta name="twitter:image" content="https://qaisswat-ctrl.github.io/SwatLifeSaver/og-preview.jpg" />
 
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -628,9 +628,6 @@
     </div>
   </div>
 
-  <!-- Free Cloud Sync & Community Backup Modal -->
-  <!-- Removed public configuration form so visitors cannot alter database settings -->
-
   <!-- Swat Hospital QR Poster Modal -->
   <div id="qr-poster-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 text-center">
@@ -667,11 +664,6 @@
           <i class="fa-brands fa-whatsapp text-sm"></i> <span data-i18n="btnShareAppLink">Share Link</span>
         </button>
       </div>
-
-      <button type="button" onclick="downloadSocialPreviewBanner()" class="w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-        <i class="fa-solid fa-image"></i>
-        <span data-i18n="btnDownloadOgPng">Download WhatsApp/Social Preview Image (og-preview.png)</span>
-      </button>
     </div>
   </div>
 
@@ -958,7 +950,6 @@
         posterTag: 'Free Hospital & Mosque Poster',
         btnPrintPoster: 'Print Poster',
         btnShareAppLink: 'Share Link',
-        btnDownloadOgPng: 'Download WhatsApp/Social Preview Image (og-preview.png)',
         footerTermsLink: 'Legal Notice, Safety Rules & Disclaimer',
         legalModalTitle: 'Terms, Medical Safety & Legal Disclaimer',
         legalModalSub: 'Important rules for blood donors, patients, and families in Swat Valley',
@@ -1087,7 +1078,6 @@
         posterTag: 'ہسپتال اور مسجد کے لیے مفت پوسٹر',
         btnPrintPoster: 'پوسٹر پرنٹ کریں',
         btnShareAppLink: 'لنک شیئر کریں',
-        btnDownloadOgPng: 'واٹس ایپ / سوشل شیئرنگ کارڈ (og-preview.png) ڈاؤن لوڈ کریں',
         footerTermsLink: 'قانونی نوٹس، طبی حفاظتی اصول اور دستبرداری',
         legalModalTitle: 'شرائط، طبی حفاظت اور قانونی دستبرداری',
         legalModalSub: 'وادی سوات میں خون دینے والے رضاکاروں اور مریضوں کے لواحقین کے لیے ضروری ہدایات',
@@ -1468,114 +1458,6 @@
         ? `🩸 *سوات لائف سیور (Swat LifeSaver)* 🩸\nوادی سوات میں ایمرجنسی خون کے عطیہ دہندگان تلاش کرنے یا بطور رضاکار رجسٹر ہونے کے لیے اس 100% مفت ایپ کا لنک استعمال کریں:\n${appUrl}`
         : `🩸 *Swat LifeSaver — Emergency Blood Donor App* 🩸\nFind urgent blood donors across Swat Valley or register as a volunteer in seconds (100% Free & Non-Profit):\n${appUrl}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-    }
-
-    function downloadSocialPreviewBanner() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1200;
-      canvas.height = 630;
-      const ctx = canvas.getContext('2d');
-
-      // Clean white & soft slate card background
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 1200, 630);
-
-      // Top crimson accent bar
-      const topGrad = ctx.createLinearGradient(0, 0, 1200, 0);
-      topGrad.addColorStop(0, '#be123c');
-      topGrad.addColorStop(1, '#e11d48');
-      ctx.fillStyle = topGrad;
-      ctx.fillRect(0, 0, 1200, 18);
-
-      // Subtle border frame
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(2, 2, 1196, 626);
-
-      // Rounded crimson app icon badge matching brand logo
-      const iconX = 110;
-      const iconY = 185;
-      const iconSize = 180;
-      const radius = 42;
-      const badgeGrad = ctx.createLinearGradient(iconX, iconY, iconX + iconSize, iconY + iconSize);
-      badgeGrad.addColorStop(0, '#e11d48');
-      badgeGrad.addColorStop(1, '#b91c1c');
-      ctx.fillStyle = badgeGrad;
-      ctx.beginPath();
-      ctx.roundRect(iconX, iconY, iconSize, iconSize, radius);
-      ctx.fill();
-
-      // White blood droplet inside icon badge
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.moveTo(iconX + 90, iconY + 34);
-      ctx.bezierCurveTo(iconX + 90, iconY + 34, iconX + 44, iconY + 88, iconX + 44, iconY + 116);
-      ctx.arc(iconX + 90, iconY + 116, 46, Math.PI, 0, true);
-      ctx.bezierCurveTo(iconX + 136, iconY + 88, iconX + 90, iconY + 34, iconX + 90, iconY + 34);
-      ctx.closePath();
-      ctx.fill();
-
-      // Subtle highlight arc inside droplet
-      ctx.strokeStyle = '#e11d48';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(iconX + 90, iconY + 116, 26, Math.PI * 0.62, Math.PI * 0.92);
-      ctx.stroke();
-
-      // Brand Title: "Swat LifeSaver"
-      ctx.font = '800 84px Inter, sans-serif';
-      ctx.fillStyle = '#0f172a';
-      ctx.fillText('Swat', 330, 265);
-      const swatWidth = ctx.measureText('Swat ').width;
-      ctx.fillStyle = '#e11d48';
-      ctx.fillText('LifeSaver', 330 + swatWidth, 265);
-
-      // Subtitle matching brand header
-      ctx.font = '500 34px Inter, sans-serif';
-      ctx.fillStyle = '#475569';
-      ctx.fillText('Emergency Blood Donor & SOS Directory', 330, 325);
-
-      // Swat Valley & 100% Free pill badge
-      ctx.fillStyle = '#fff1f2';
-      ctx.beginPath();
-      ctx.roundRect(330, 365, 690, 56, 28);
-      ctx.fill();
-      ctx.strokeStyle = '#fecdd3';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.font = '700 24px Inter, sans-serif';
-      ctx.fillStyle = '#be123c';
-      ctx.fillText('Swat Valley • English & اردو • 100% Free & Non-Profit', 362, 401);
-
-      // Bottom developer & domain footer bar
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(4, 540, 1192, 86);
-      ctx.font = '600 22px Inter, sans-serif';
-      ctx.fillStyle = '#334155';
-      ctx.fillText('qaisswat-ctrl.github.io/SwatLifeSaver', 110, 591);
-      ctx.fillStyle = '#64748b';
-      ctx.fillText('Developed by Sayed Qais Shah', 765, 591);
-
-      // Trigger PNG download
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'og-preview.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast(
-          currentLang === 'ur'
-            ? 'og-preview.png ڈاؤن لوڈ ہو گئی! اسے اپنے GitHub فولڈر میں اپ لوڈ کریں۔'
-            : 'Downloaded og-preview.png! Upload it alongside index.html in your GitHub repo.',
-          'success'
-        );
-      }, 'image/png');
     }
 
     function openLegalModal() {
