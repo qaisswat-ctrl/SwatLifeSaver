@@ -407,6 +407,12 @@
             </select>
           </div>
 
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="regPinLabel">Create Your Private 4–6 Digit Donor PIN *</label>
+            <input type="password" id="reg-pin" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required placeholder="e.g., 4829 (Keep private to manage your status)" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white" />
+            <p class="text-[11px] text-slate-500 mt-1" data-i18n="regPinHint">Only you know this PIN. It prevents strangers from changing your availability status.</p>
+          </div>
+
           <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-800 flex items-start gap-2.5">
             <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 text-sm"></i>
             <p data-i18n="regDisclaimer">By registering, you agree to let patients and families in Swat contact you during medical emergencies. Never demand or accept money for blood donation.</p>
@@ -722,6 +728,11 @@
           <span data-i18n="footerBrand">Swat LifeSaver — Independent Community Blood Donor Board</span>
         </div>
         <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3">
+          <button type="button" onclick="openAdminModal()" id="admin-footer-btn" class="font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer">
+            <i id="admin-lock-icon" class="fa-solid fa-lock text-slate-500"></i>
+            <span id="admin-footer-label" data-i18n="adminLockBtn">Admin</span>
+          </button>
+          <span>•</span>
           <button type="button" onclick="exportBackupJson()" class="font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-2 cursor-pointer" data-i18n="btnExportBackup">
             Export Backup File
           </button>
@@ -827,6 +838,77 @@
     </div>
   </footer>
 
+  <!-- Admin & Donor Self-Verification Modal -->
+  <div id="admin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-shield-halved text-lg"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="adminModalTitle">Directory Admin Control</h3>
+            <p class="text-xs text-slate-500" data-i18n="adminModalSub">Protected moderation for Sayed Qais Shah</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="admin-locked-view" class="space-y-3">
+        <p class="text-xs text-slate-600 leading-relaxed" data-i18n="adminPinHelp">
+          Public visitors cannot delete donors, close SOS appeals, or edit records. Enter the Admin PIN to unlock moderation tools on this device.
+        </p>
+        <form onsubmit="handleAdminUnlock(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="adminPinLabel">Admin Security PIN</label>
+            <input type="password" id="admin-pin-input" required placeholder="••••" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-unlock"></i> <span data-i18n="btnUnlockAdmin">Unlock Admin Controls</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="admin-unlocked-view" class="hidden space-y-3">
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-circle-check text-emerald-600"></i>
+          <span data-i18n="adminActiveBanner">Admin Mode Active — Moderation buttons are unlocked.</span>
+        </div>
+        <form onsubmit="handleChangeAdminPin(event)" class="space-y-2.5 pt-1">
+          <label class="block text-xs font-bold text-slate-700" data-i18n="changePinLabel">Set New Admin PIN (4–12 digits)</label>
+          <div class="flex gap-2">
+            <input type="password" id="new-admin-pin-input" minlength="4" maxlength="12" required placeholder="New PIN" class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition" data-i18n="btnSavePin">Update PIN</button>
+          </div>
+        </form>
+        <button type="button" onclick="lockAdminSession()" class="w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-lock"></i> <span data-i18n="btnLockAdmin">Lock Admin Session Now</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donor Self-Verification PIN Modal (Private Secret Donor PIN) -->
+  <div id="donor-verify-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="text-base font-extrabold text-slate-900" data-i18n="verifyDonorTitle">Enter Your Private Donor PIN</h3>
+        <button type="button" onclick="closeDonorVerifyModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed" data-i18n="verifyDonorSub">
+        Enter the private 4–6 digit PIN you created during registration (or unlock Admin Mode in the footer).
+      </p>
+      <form onsubmit="submitDonorVerification(event)" class="space-y-3">
+        <input type="password" id="donor-secret-pin-input" inputmode="numeric" minlength="4" maxlength="6" pattern="[0-9]{4,6}" required placeholder="••••" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-center text-base font-extrabold tracking-widest focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        <button type="submit" class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition" data-i18n="btnVerifyConfirm">Verify PIN & Update</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Application Logic -->
   <script>
     // ==========================================
@@ -890,6 +972,8 @@
         regLocalityLabel: 'Neighborhood / Village *',
         regAgeLabel: 'Age (18 - 60) *',
         regStatusLabel: 'Last Donation Status',
+        regPinLabel: 'Create Your Private 4–6 Digit Donor PIN *',
+        regPinHint: 'Only you know this PIN. It prevents strangers from changing your availability status.',
         statusAvailOpt: "Available Now (Haven't donated in last 3 months)",
         statusCoolOpt: 'Recently Donated (Auto 90-day recovery cooldown)',
         regDisclaimer: 'By registering, you agree to let patients and families in Swat contact you during medical emergencies. Never demand or accept money for blood donation.',
@@ -947,6 +1031,19 @@
         saveThanksBtn: 'Save Thanks',
         removeThanksTitle: 'Remove entry',
         btnExportBackup: 'Export Backup File',
+        adminLockBtn: 'Admin',
+        adminModalTitle: 'Directory Admin Control',
+        adminModalSub: 'Protected moderation for Sayed Qais Shah',
+        adminPinHelp: 'Public visitors cannot delete donors, close SOS appeals, or edit records. Enter the Admin PIN to unlock moderation tools on this device.',
+        adminPinLabel: 'Admin Security PIN',
+        btnUnlockAdmin: 'Unlock Admin Controls',
+        adminActiveBanner: 'Admin Mode Active — Moderation buttons are unlocked.',
+        changePinLabel: 'Set New Admin PIN (4–12 digits)',
+        btnSavePin: 'Update PIN',
+        btnLockAdmin: 'Lock Admin Session Now',
+        verifyDonorTitle: 'Enter Your Private Donor PIN',
+        verifyDonorSub: 'Enter the private 4–6 digit PIN you created during registration (or unlock Admin Mode in the footer).',
+        btnVerifyConfirm: 'Verify PIN & Update',
         posterTag: 'Free Hospital & Mosque Poster',
         btnPrintPoster: 'Print Poster',
         btnShareAppLink: 'Share Link',
@@ -1018,6 +1115,8 @@
         regLocalityLabel: 'محلہ / گاؤں *',
         regAgeLabel: 'عمر (18 سے 60 سال) *',
         regStatusLabel: 'دستیابی کی صورتحال',
+        regPinLabel: 'اپنا خفیہ 4 سے 6 ہندسوں کا ڈونر پن بنائیں *',
+        regPinHint: 'یہ خفیہ پن صرف آپ کو معلوم ہوگا تاکہ کوئی اجنبی آپ کا اسٹیٹس تبدیل نہ کر سکے۔',
         statusAvailOpt: 'ابھی دستیاب (پچھلے 3 ماہ میں خون نہیں دیا)',
         statusCoolOpt: 'حال ہی میں خون دیا ہے (90 دن کا خودکار آرام کا وقفہ)',
         regDisclaimer: 'رجسٹریشن کر کے آپ اتفاق کرتے ہیں کہ مریضوں کے لواحقین ہنگامی صورتحال میں آپ سے رابطہ کر سکتے ہیں۔ خون کے عطیہ کا کوئی معاوضہ نہ لیں۔',
@@ -1075,6 +1174,19 @@
         saveThanksBtn: 'شکریہ محفوظ کریں',
         removeThanksTitle: 'حذف کریں',
         btnExportBackup: 'بیک اپ فائل ڈاؤن لوڈ کریں',
+        adminLockBtn: 'ایڈمن',
+        adminModalTitle: 'ایڈمن کنٹرول پینل',
+        adminModalSub: 'سید قیس شاہ کے لیے محفوظ انتظامی کنٹرول',
+        adminPinHelp: 'عام صارفین کسی ڈونر کو حذف نہیں کر سکتے اور نہ ہی ریکارڈ بدل سکتے ہیں۔ انتظامی اختیارات کھولنے کے لیے ایڈمن پن درج کریں۔',
+        adminPinLabel: 'ایڈمن سیکیورٹی پن',
+        btnUnlockAdmin: 'ایڈمن کنٹرول کھولیں',
+        adminActiveBanner: 'ایڈمن موڈ فعال ہے — انتظامی بٹن کھل گئے ہیں۔',
+        changePinLabel: 'نیا ایڈمن پن مقرر کریں (4 سے 12 ہندسے)',
+        btnSavePin: 'پن محفوظ کریں',
+        btnLockAdmin: 'ایڈمن سیشن لاک کریں',
+        verifyDonorTitle: 'اپنا خفیہ ڈونر پن درج کریں',
+        verifyDonorSub: 'رجسٹریشن کے وقت بنایا گیا اپنا خفیہ 4 سے 6 ہندسوں کا پن درج کریں (یا نیچے ایڈمن موڈ کھولیں)۔',
+        btnVerifyConfirm: 'پن کی تصدیق کریں',
         posterTag: 'ہسپتال اور مسجد کے لیے مفت پوسٹر',
         btnPrintPoster: 'پوسٹر پرنٹ کریں',
         btnShareAppLink: 'لنک شیئر کریں',
@@ -1209,6 +1321,155 @@
           checkFreeTierCapacity(false);
         }
       }, 1000);
+    }
+
+    // ==========================================
+    // ADMIN & DONOR ACCESS CONTROL (SECURITY)
+    // ==========================================
+    const ADMIN_HASH_KEY = 'swat_lifesaver_admin_hash_v1';
+    const ADMIN_SESSION_KEY = 'swat_lifesaver_admin_unlocked_v1';
+    const DEFAULT_ADMIN_PIN = '1122';
+    let pendingDonorAction = null;
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(String(text));
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function isAdminUnlocked() {
+      try {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateAdminUiBadge() {
+      const unlocked = isAdminUnlocked();
+      const icon = document.getElementById('admin-lock-icon');
+      const label = document.getElementById('admin-footer-label');
+      const lockedView = document.getElementById('admin-locked-view');
+      const unlockedView = document.getElementById('admin-unlocked-view');
+      if (icon) {
+        icon.className = unlocked ? 'fa-solid fa-unlock text-emerald-600' : 'fa-solid fa-lock text-slate-500';
+      }
+      if (label) {
+        label.textContent = unlocked
+          ? (currentLang === 'ur' ? 'ایڈمن (فعال)' : 'Admin (Active)')
+          : TRANSLATIONS[currentLang].adminLockBtn;
+      }
+      if (lockedView && unlockedView) {
+        lockedView.classList.toggle('hidden', unlocked);
+        unlockedView.classList.toggle('hidden', !unlocked);
+      }
+    }
+
+    function openAdminModal() {
+      updateAdminUiBadge();
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleAdminUnlock(event) {
+      event.preventDefault();
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (!entered) return;
+      const enteredHash = await sha256Hex(entered);
+      const savedHash = localStorage.getItem(ADMIN_HASH_KEY) || await sha256Hex(DEFAULT_ADMIN_PIN);
+      if (enteredHash === savedHash) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+        document.getElementById('admin-pin-input').value = '';
+        updateAdminUiBadge();
+        renderDonors();
+        renderSosFeed();
+        renderSocialThanks();
+        closeAdminModal();
+        showToast(currentLang === 'ur' ? 'ایڈمن کنٹرول کھل گیا ہے۔' : 'Admin moderation mode unlocked.', 'success');
+      } else {
+        showToast(currentLang === 'ur' ? 'غلط ایڈمن پن!' : 'Incorrect Admin PIN.', 'error');
+      }
+    }
+
+    async function handleChangeAdminPin(event) {
+      event.preventDefault();
+      if (!isAdminUnlocked()) return;
+      const newPin = document.getElementById('new-admin-pin-input').value.trim();
+      if (newPin.length < 4) return;
+      const newHash = await sha256Hex(newPin);
+      localStorage.setItem(ADMIN_HASH_KEY, newHash);
+      document.getElementById('new-admin-pin-input').value = '';
+      showToast(currentLang === 'ur' ? 'نیا ایڈمن پن محفوظ ہو گیا۔' : 'New Admin PIN saved securely.', 'success');
+    }
+
+    function lockAdminSession() {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      updateAdminUiBadge();
+      renderDonors();
+      renderSosFeed();
+      renderSocialThanks();
+      closeAdminModal();
+      showToast(currentLang === 'ur' ? 'ایڈمن سیشن لاک کر دیا گیا۔' : 'Admin session locked.', 'info');
+    }
+
+    function requestDonorVerification(donorId, actionType) {
+      if (isAdminUnlocked()) {
+        if (actionType === 'toggle') executeToggleDonorAvailability(donorId);
+        if (actionType === 'logDonation') executeRecordDonorDonation(donorId);
+        return;
+      }
+      pendingDonorAction = { donorId, actionType };
+      document.getElementById('donor-secret-pin-input').value = '';
+      const modal = document.getElementById('donor-verify-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDonorVerifyModal() {
+      pendingDonorAction = null;
+      const modal = document.getElementById('donor-verify-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitDonorVerification(event) {
+      event.preventDefault();
+      if (!pendingDonorAction) return;
+      const enteredPin = document.getElementById('donor-secret-pin-input').value.trim();
+      const donor = donors.find(d => d.id === pendingDonorAction.donorId);
+      if (!donor) {
+        closeDonorVerifyModal();
+        return;
+      }
+      if (!donor.pinHash) {
+        showToast(
+          currentLang === 'ur'
+            ? 'اس پرانی پروفائل کا پن سیٹ نہیں ہے، ایڈمن سے رابطہ کریں۔'
+            : 'Legacy profile has no private PIN set. Unlock Admin Mode to update.',
+          'error'
+        );
+        closeDonorVerifyModal();
+        return;
+      }
+      const enteredHash = await sha256Hex(`${donor.id}:${enteredPin}`);
+      if (enteredHash === donor.pinHash) {
+        const { donorId, actionType } = pendingDonorAction;
+        closeDonorVerifyModal();
+        if (actionType === 'toggle') executeToggleDonorAvailability(donorId);
+        if (actionType === 'logDonation') executeRecordDonorDonation(donorId);
+      } else {
+        showToast(
+          currentLang === 'ur' ? 'غلط ڈونر پن! دوبارہ کوشش کریں۔' : 'Incorrect private Donor PIN.',
+          'error'
+        );
+      }
     }
 
     // ==========================================
@@ -1353,12 +1614,14 @@
           activateFreeTierGuard(45);
           return;
         }
-        if (!res.ok) throw new Error('Sync fetch failed');
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        }
         const rows = await res.json();
         updateSyncStatusIndicator(true);
         if (rows && rows.length > 0 && rows[0].payload) {
           const remote = rows[0].payload;
-          // Strip legacy demo donors and sync clean cloud records across mobile & PC
           if (Array.isArray(remote.donors)) donors = stripDemoDonors(remote.donors);
           if (Array.isArray(remote.sosRequests)) sosRequests = remote.sosRequests;
           if (Array.isArray(remote.waGroups)) waGroups = remote.waGroups;
@@ -1378,6 +1641,14 @@
         if (!silent) showToast(currentLang === 'ur' ? 'لائیو ڈیٹا کامیابی سے سنک ہو گیا!' : 'Live Swat database synced!', 'success');
       } catch (err) {
         updateSyncStatusIndicator(false);
+        if (!silent) {
+          showToast(
+            currentLang === 'ur'
+              ? `کلاؤڈ سنک ناکام: ${err.message}`
+              : `Cloud sync failed (${err.message}). Check Supabase Anon Key & SQL table.`,
+            'error'
+          );
+        }
       }
     }
 
@@ -1407,6 +1678,10 @@
         if (res.status === 429 || res.status === 402) {
           activateFreeTierGuard(45);
           return;
+        }
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
         }
         updateSyncStatusIndicator(true);
       } catch (e) {
@@ -1494,6 +1769,7 @@
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       checkFreeTierCapacity(false);
+      updateAdminUiBadge();
       setupPwaManifest();
       renderBloodPills();
       renderDonors();
@@ -1673,7 +1949,7 @@
                 <button
                   type="button"
                   onclick="toggleDonorAvailability(${donor.id})"
-                  title="Click to toggle 90-day cooldown / ready status"
+                  title="${currentLang === 'ur' ? 'اسٹیٹس بدلنے کے لیے تصدیق درکار ہے' : 'Requires donor phone verification or Admin PIN'}"
                   class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0 ${
                     cooldownState.isAvailable
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -1683,14 +1959,16 @@
                   <span class="w-1.5 h-1.5 rounded-full ${cooldownState.isAvailable ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
                   <span>${statusText}</span>
                 </button>
-                <button
-                  type="button"
-                  onclick="removeDonorEntry(${donor.id})"
-                  title="${currentLang === 'ur' ? 'ڈونر حذف کریں' : 'Remove donor'}"
-                  class="w-7 h-7 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition cursor-pointer shrink-0"
-                >
-                  <i class="fa-solid fa-trash-can text-xs"></i>
-                </button>
+                ${isAdminUnlocked() ? `
+                  <button
+                    type="button"
+                    onclick="removeDonorEntry(${donor.id})"
+                    title="${currentLang === 'ur' ? 'ڈونر حذف کریں (ایڈمن)' : 'Remove donor (Admin only)'}"
+                    class="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition cursor-pointer shrink-0"
+                  >
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                  </button>
+                ` : ''}
               </div>
 
               <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
@@ -1762,6 +2040,11 @@
     }
 
     function removeSocialThanks(id) {
+      if (!isAdminUnlocked()) {
+        openAdminModal();
+        showToast(currentLang === 'ur' ? 'صرف ایڈمن حذف کر سکتے ہیں۔' : 'Admin PIN required to remove entries.', 'error');
+        return;
+      }
       socialThanks = socialThanks.filter(item => item.id !== id);
       persistAppData();
       renderSocialThanks();
@@ -1792,14 +2075,16 @@
               <h5 class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">
                 <i class="fa-solid fa-heart text-rose-500 mx-1"></i>${escapeHtml(item.name)}
               </h5>
-              <button
-                type="button"
-                onclick="removeSocialThanks(${item.id})"
-                title="${dict.removeThanksTitle}"
-                class="text-slate-400 hover:text-rose-600 text-xs px-1 transition cursor-pointer"
-              >
-                <i class="fa-solid fa-xmark"></i>
-              </button>
+              ${isAdminUnlocked() ? `
+                <button
+                  type="button"
+                  onclick="removeSocialThanks(${item.id})"
+                  title="${dict.removeThanksTitle}"
+                  class="text-slate-400 hover:text-rose-600 text-xs px-1 transition cursor-pointer"
+                >
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              ` : ''}
             </div>
             <p class="text-[11px] font-semibold text-rose-600 mt-0.5">${escapeHtml(item.role)}</p>
           </div>
@@ -1808,7 +2093,7 @@
       `).join('');
     }
 
-    function handleDonorRegistration(event) {
+    async function handleDonorRegistration(event) {
       event.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const bloodGroup = document.getElementById('reg-blood').value;
@@ -1817,8 +2102,17 @@
       const locality = document.getElementById('reg-locality').value.trim();
       const age = parseInt(document.getElementById('reg-age').value, 10) || 25;
       const status = document.getElementById('reg-status').value;
+      const rawPin = document.getElementById('reg-pin').value.trim();
 
-      if (!name || !bloodGroup || !phone || !locality) return;
+      if (!name || !bloodGroup || !phone || !locality || !rawPin) return;
+
+      if (!/^[0-9]{4,6}$/.test(rawPin)) {
+        showToast(
+          currentLang === 'ur' ? 'براہ کرم 4 سے 6 ہندسوں کا خفیہ پن درج کریں۔' : 'Please enter a 4 to 6 digit numeric PIN.',
+          'error'
+        );
+        return;
+      }
 
       const phoneDigits = phone.replace(/[^0-9]/g, '');
       if (phoneDigits.length < 10) {
@@ -1834,6 +2128,17 @@
       const existingDonor = donors.find(d => normalizePhoneKey(d.phone) === normalizedKey);
 
       if (existingDonor) {
+        const providedHash = await sha256Hex(`${existingDonor.id}:${rawPin}`);
+        const isAuthorized = isAdminUnlocked() || (existingDonor.pinHash && providedHash === existingDonor.pinHash);
+        if (!isAuthorized) {
+          showToast(
+            currentLang === 'ur'
+              ? 'یہ موبائل نمبر پہلے سے رجسٹرڈ ہے۔ اپ ڈیٹ کرنے کے لیے اپنا درست خفیہ پن درج کریں۔'
+              : 'This phone number is already registered. Enter the matching private PIN (or Admin Mode) to update it.',
+            'error'
+          );
+          return;
+        }
         existingDonor.name = name;
         existingDonor.bloodGroup = bloodGroup;
         existingDonor.phone = phone;
@@ -1857,8 +2162,10 @@
         return;
       }
 
+      const newId = Date.now();
+      const pinHash = await sha256Hex(`${newId}:${rawPin}`);
       const newDonor = {
-        id: Date.now(),
+        id: newId,
         name,
         bloodGroup,
         phone,
@@ -1868,7 +2175,8 @@
         available: isAvailableNow,
         lastDonatedAt: isAvailableNow ? null : Date.now(),
         lastActiveLabel: 'Active today',
-        donationsCount: 1
+        donationsCount: 1,
+        pinHash
       };
 
       donors.unshift(newDonor);
@@ -1884,6 +2192,10 @@
     }
 
     function toggleDonorAvailability(donorId) {
+      requestDonorVerification(donorId, 'toggle');
+    }
+
+    function executeToggleDonorAvailability(donorId) {
       const donor = donors.find(d => d.id === donorId);
       if (!donor) return;
       const currentState = getDonorCooldownState(donor);
@@ -1908,6 +2220,11 @@
     }
 
     function removeDonorEntry(donorId) {
+      if (!isAdminUnlocked()) {
+        openAdminModal();
+        showToast(currentLang === 'ur' ? 'ڈونر حذف کرنے کے لیے ایڈمن پن درکار ہے۔' : 'Admin PIN required to delete donors.', 'error');
+        return;
+      }
       const target = donors.find(d => d.id === donorId);
       donors = donors.filter(d => d.id !== donorId);
       persistAppData();
@@ -2000,9 +2317,11 @@
               <a href="https://wa.me/?text=${encodeURIComponent(waShareMessage)}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial w-full sm:w-auto px-3.5 py-2 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
                 <i class="fa-brands fa-whatsapp text-sm"></i> <span>${dict.btnShareWa}</span>
               </a>
-              <button onclick="resolveSos(${req.id})" class="w-full sm:w-auto px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-xl transition">
-                <i class="fa-solid fa-check mx-1"></i> <span>${dict.btnFulfilled}</span>
-              </button>
+              ${isAdminUnlocked() ? `
+                <button onclick="resolveSos(${req.id})" class="w-full sm:w-auto px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-xl transition">
+                  <i class="fa-solid fa-check mx-1"></i> <span>${dict.btnFulfilled}</span>
+                </button>
+              ` : ''}
             </div>
           </div>
         `;
@@ -2036,6 +2355,11 @@
     }
 
     function resolveSos(id) {
+      if (!isAdminUnlocked()) {
+        openAdminModal();
+        showToast(currentLang === 'ur' ? 'صرف ایڈمن اپیل بند کر سکتے ہیں۔' : 'Admin PIN required to close SOS appeals.', 'error');
+        return;
+      }
       sosRequests = sosRequests.filter(item => item.id !== id);
       persistAppData();
       renderSosFeed();
@@ -2173,7 +2497,11 @@
 
     function recordDonorDonation() {
       if (!currentModalDonorId) return;
-      const donor = donors.find(d => d.id === currentModalDonorId);
+      requestDonorVerification(currentModalDonorId, 'logDonation');
+    }
+
+    function executeRecordDonorDonation(donorId) {
+      const donor = donors.find(d => d.id === donorId);
       if (!donor) return;
 
       donor.donationsCount = (donor.donationsCount || 0) + 1;
