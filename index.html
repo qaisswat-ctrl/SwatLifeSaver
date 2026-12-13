@@ -1237,17 +1237,8 @@
       return { isAvailable: Boolean(donor.available), remainingDays: 0 };
     }
 
-    const DEFAULT_DONORS = [
-      { id: 1, name: 'Zeeshan Khan', bloodGroup: 'O+', phone: '0345-9421810', area: 'Saidu Sharif', locality: 'Near Saidu Teaching Hospital', age: 26, available: true, lastDonatedAt: null, lastActiveLabel: 'Active today', donationsCount: 5 },
-      { id: 2, name: 'Dr. Kamran Yousafzai', bloodGroup: 'O-', phone: '0300-8532914', area: 'Mingora', locality: 'Gulkada No. 2', age: 31, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 8 },
-      { id: 3, name: 'Bilal Ahmad', bloodGroup: 'B+', phone: '0312-9087654', area: 'Kabal', locality: 'Kanju Township', age: 24, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 3 },
-      { id: 4, name: 'Sajjad Ali Shah', bloodGroup: 'A+', phone: '0333-9451120', area: 'Matta', locality: 'Matta Bazaar / Sambat', age: 29, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this month', donationsCount: 6 },
-      { id: 5, name: 'Fawad Ullah', bloodGroup: 'AB+', phone: '0346-9812345', area: 'Khwazakhela', locality: 'Shin / Khwazakhela Chowk', age: 27, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 4 },
-      { id: 6, name: 'Haris Mahmood', bloodGroup: 'A-', phone: '0301-5567890', area: 'Mingora', locality: 'Rahimabad', age: 23, available: true, lastDonatedAt: null, lastActiveLabel: 'Active today', donationsCount: 2 },
-      { id: 7, name: 'Irfan Ullah', bloodGroup: 'B-', phone: '0344-9112233', area: 'Barikot', locality: 'Ghalegay / Barikot', age: 34, available: false, lastDonatedAt: Date.now() - (22 * DAY_MS), lastActiveLabel: 'Donated 22d ago', donationsCount: 9 },
-      { id: 8, name: 'Tariq Aziz', bloodGroup: 'O+', phone: '0315-9988776', area: 'Charbagh', locality: 'Manglawar / Charbagh', age: 28, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this month', donationsCount: 4 },
-      { id: 9, name: 'Usman Ghani', bloodGroup: 'AB-', phone: '0342-9001122', area: 'Bahrain & Kalam', locality: 'Madyan / Bahrain', age: 30, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 5 }
-    ];
+    // No pre-loaded demo donors: only real registered donors appear
+    const DEFAULT_DONORS = [];
 
     const DEFAULT_SOS = [
       { id: 101, patient: 'Attendant: Naeem Khan', bloodGroup: 'O-', units: 2, hospital: 'Saidu Group of Teaching Hospitals (SGTH)', phone: '0345-9011223', note: 'Emergency trauma surgery in Casualty Ward. Needed within 1 hour.', createdAt: Date.now() - (12 * 60 * 1000) },
@@ -1275,7 +1266,7 @@
       try {
         const raw = localStorage.getItem(key);
         const parsed = raw ? JSON.parse(raw) : null;
-        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...fallback];
+        return Array.isArray(parsed) ? parsed : [...fallback];
       } catch (e) {
         return [...fallback];
       }
@@ -1295,7 +1286,7 @@
     // AUTOMATIC VALLEY-WIDE CLOUD SYNC (SUPABASE)
     // ==========================================
     const BUILTIN_SUPABASE_URL = 'https://qtyrcyyrqedfoetwyogn.supabase.co';
-    const BUILTIN_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0eXJjeXlycWVkZm9ldHd5b2duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM3Mjk3MDIsImV4cCI6MjA4OTMwNTcwMn0.J88f-u3O_K2Y0tO7uM4V-a2a0bS1dK5uS5sL7vM9xZ0';
+    const BUILTIN_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0eXJjeXlycWVkZm9ldHd5b2duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODAzOTAsImV4cCI6MjExMjY1NjM5MH0.rPy8dFXiItrsf4wHIjDx4Ca2r6a4h35WMV20sz74Qpo';
 
     function getCloudConfig() {
       try {
@@ -1342,10 +1333,11 @@
         updateSyncStatusIndicator(true);
         if (rows && rows.length > 0 && rows[0].payload) {
           const remote = rows[0].payload;
-          if (Array.isArray(remote.donors)) donors = mergeById(donors, remote.donors);
-          if (Array.isArray(remote.sosRequests)) sosRequests = mergeById(sosRequests, remote.sosRequests);
-          if (Array.isArray(remote.waGroups)) waGroups = mergeById(waGroups, remote.waGroups);
-          if (Array.isArray(remote.socialThanks)) socialThanks = mergeById(socialThanks, remote.socialThanks);
+          // Use cloud payload directly so deletions/updates sync cleanly across mobile & PC
+          if (Array.isArray(remote.donors)) donors = remote.donors;
+          if (Array.isArray(remote.sosRequests)) sosRequests = remote.sosRequests;
+          if (Array.isArray(remote.waGroups)) waGroups = remote.waGroups;
+          if (Array.isArray(remote.socialThanks)) socialThanks = remote.socialThanks;
           localStorage.setItem('swat_lifesaver_donors_v1', JSON.stringify(donors));
           localStorage.setItem('swat_lifesaver_sos_v1', JSON.stringify(sosRequests));
           localStorage.setItem('swat_lifesaver_wagroups_v1', JSON.stringify(waGroups));
