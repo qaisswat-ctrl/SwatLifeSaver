@@ -838,107 +838,6 @@
   <!-- Application Logic -->
   <script>
     // ==========================================
-    // FREE TIER TRAFFIC & QUOTA GUARD
-    // ==========================================
-    const MAX_FREE_CONCURRENT_USERS = 45;
-    const MAX_FREE_SYNC_PER_MIN = 25;
-    const SESSION_ID = 'swat_sess_' + Math.random().toString(36).slice(2, 10);
-    let syncCallTimestamps = [];
-    let guardBlockedUntil = 0;
-
-    function isCloudQuotaExceeded() {
-      const now = Date.now();
-      syncCallTimestamps = syncCallTimestamps.filter(ts => now - ts < 60000);
-      return syncCallTimestamps.length >= MAX_FREE_SYNC_PER_MIN;
-    }
-
-    function recordCloudCall() {
-      syncCallTimestamps.push(Date.now());
-    }
-
-    function activateFreeTierGuard(seconds = 30) {
-      guardBlockedUntil = Date.now() + seconds * 1000;
-      const overlay = document.getElementById('free-tier-guard-overlay');
-      if (overlay) {
-        overlay.classList.remove('hidden');
-        overlay.classList.add('flex');
-      }
-    }
-
-    function releaseFreeTierGuard() {
-      guardBlockedUntil = 0;
-      const overlay = document.getElementById('free-tier-guard-overlay');
-      if (overlay) {
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-      }
-    }
-
-    function checkFreeTierCapacity(manualRetry = false) {
-      const now = Date.now();
-      if (guardBlockedUntil > now && !manualRetry) {
-        const left = Math.ceil((guardBlockedUntil - now) / 1000);
-        const cdEl = document.getElementById('guard-countdown');
-        if (cdEl) cdEl.textContent = left + 's';
-        return false;
-      }
-
-      try {
-        const raw = localStorage.getItem('swat_lifesaver_active_sessions');
-        const sessions = raw ? JSON.parse(raw) : {};
-        Object.keys(sessions).forEach(k => {
-          if (now - sessions[k] > 30000) delete sessions[k];
-        });
-        const activeCount = Object.keys(sessions).length;
-        if (!sessions[SESSION_ID] && activeCount >= MAX_FREE_CONCURRENT_USERS) {
-          activateFreeTierGuard(30);
-          return false;
-        }
-        sessions[SESSION_ID] = now;
-        localStorage.setItem('swat_lifesaver_active_sessions', JSON.stringify(sessions));
-      } catch (e) {}
-
-      if (isCloudQuotaExceeded()) {
-        activateFreeTierGuard(30);
-        return false;
-      }
-
-      if (guardBlockedUntil > 0 && now >= guardBlockedUntil) {
-        releaseFreeTierGuard();
-      } else if (manualRetry && !isCloudQuotaExceeded()) {
-        releaseFreeTierGuard();
-      }
-      return true;
-    }
-
-    setInterval(() => checkFreeTierCapacity(false), 5000);
-
-    // ==========================================
-    // PHONE NORMALIZATION & RECORD MERGE HELPERS
-    // ==========================================
-    function formatPakistanWhatsApp(rawPhone) {
-      const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
-      if (digits.startsWith('92')) return digits;
-      if (digits.startsWith('0')) return '92' + digits.slice(1);
-      return digits;
-    }
-
-    function normalizePhoneKey(rawPhone) {
-      return formatPakistanWhatsApp(rawPhone);
-    }
-
-    function mergeById(localArr, remoteArr) {
-      const map = new Map();
-      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
-        if (item && item.id != null) map.set(item.id, item);
-      });
-      (Array.isArray(localArr) ? localArr : []).forEach(item => {
-        if (item && item.id != null && !map.has(item.id)) map.set(item.id, item);
-      });
-      return Array.from(map.values());
-    }
-
-    // ==========================================
     // BILINGUAL DICTIONARY (ENGLISH & URDU)
     // ==========================================
     let currentLang = 'en';
@@ -1055,16 +954,7 @@
         thanksMsgLbl: 'Thank You Note *',
         saveThanksBtn: 'Save Thanks',
         removeThanksTitle: 'Remove entry',
-        syncModalTitle: 'Free Live Cloud Sync & Backup',
-        syncModalSub: 'Sync Swat donors & SOS appeals across all phones for $0 using Supabase Free Tier.',
-        supaUrlLbl: 'Free Supabase Project URL',
-        supaKeyLbl: 'Supabase Public Anon Key',
-        btnConnectSync: 'Connect & Sync Now',
-        btnLocalOnly: 'Local Only',
-        sqlSetupTitle: '1-Step Free Supabase Table SQL (Click to view)',
-        offlineBackupTitle: 'Instant Offline / WhatsApp Data Backup',
         btnExportBackup: 'Export Backup File',
-        btnImportBackup: 'Import Backup File',
         posterTag: 'Free Hospital & Mosque Poster',
         btnPrintPoster: 'Print Poster',
         btnShareAppLink: 'Share Link',
@@ -1193,20 +1083,11 @@
         thanksMsgLbl: 'شکریہ کا پیغام *',
         saveThanksBtn: 'شکریہ محفوظ کریں',
         removeThanksTitle: 'حذف کریں',
-        syncModalTitle: 'مفت لائیو کلاؤڈ سنک اور بیک اپ',
-        syncModalSub: 'مفت سپابیس (Supabase) کے ذریعے پورے سوات کے موبائل فونز پر ڈیٹا لائیو رکھیں۔',
-        supaUrlLbl: 'سپابیس پروجیکٹ یو آر ایل (URL)',
-        supaKeyLbl: 'سپابیس پبلک انون کی (Anon Key)',
-        btnConnectSync: 'کنیکٹ اور سنک کریں',
-        btnLocalOnly: 'صرف اس فون پر',
-        sqlSetupTitle: 'مفت سپابیس ٹیبل کوڈ دیکھنے کے لیے کلک کریں',
-        offlineBackupTitle: 'آف لائن / واٹس ایپ ڈیٹا بیک اپ',
         btnExportBackup: 'بیک اپ فائل ڈاؤن لوڈ کریں',
-        btnImportBackup: 'بیک اپ فائل اپ لوڈ کریں',
         posterTag: 'ہسپتال اور مسجد کے لیے مفت پوسٹر',
         btnPrintPoster: 'پوسٹر پرنٹ کریں',
         btnShareAppLink: 'لنک شیئر کریں',
-        btnDownloadOgPng: 'واٹس ایپ لنک پریویو امیج ڈاؤن لوڈ کریں (og-preview.png)',
+        btnDownloadOgPng: 'واٹس ایپ / سوشل شیئرنگ کارڈ (og-preview.png) ڈاؤن لوڈ کریں',
         footerTermsLink: 'قانونی نوٹس، طبی حفاظتی اصول اور دستبرداری',
         legalModalTitle: 'شرائط، طبی حفاظت اور قانونی دستبرداری',
         legalModalSub: 'وادی سوات میں خون دینے والے رضاکاروں اور مریضوں کے لواحقین کے لیے ضروری ہدایات',
@@ -1253,6 +1134,171 @@
       if (searchInput && dict.searchPlaceholder) {
         searchInput.placeholder = dict.searchPlaceholder;
       }
+    }
+
+    // ==========================================
+    // HELPER FUNCTIONS: PHONE FORMAT, MERGE & FREE-TIER GUARD
+    // ==========================================
+    function formatPakistanWhatsApp(phone) {
+      const digits = (phone || '').replace(/[^0-9]/g, '');
+      if (digits.startsWith('0092')) return digits.slice(2);
+      if (digits.startsWith('92')) return digits;
+      if (digits.startsWith('0')) return '92' + digits.slice(1);
+      return digits;
+    }
+
+    function normalizePhoneKey(phone) {
+      const digits = (phone || '').replace(/[^0-9]/g, '');
+      return digits.slice(-10);
+    }
+
+    function mergeById(localArr, remoteArr) {
+      const map = new Map();
+      (remoteArr || []).forEach(item => {
+        if (item && item.id != null) map.set(item.id, item);
+      });
+      (localArr || []).forEach(item => {
+        if (item && item.id != null && !map.has(item.id)) map.set(item.id, item);
+      });
+      return Array.from(map.values());
+    }
+
+    const CLOUD_CALL_LOG_KEY = 'swat_lifesaver_cloud_calls_v1';
+    const MAX_CALLS_PER_MINUTE = 25;
+    let guardTimerId = null;
+
+    function isCloudQuotaExceeded() {
+      try {
+        const now = Date.now();
+        const raw = localStorage.getItem(CLOUD_CALL_LOG_KEY);
+        const timestamps = (raw ? JSON.parse(raw) : []).filter(ts => now - ts < 60000);
+        return timestamps.length >= MAX_CALLS_PER_MINUTE;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function recordCloudCall() {
+      try {
+        const now = Date.now();
+        const raw = localStorage.getItem(CLOUD_CALL_LOG_KEY);
+        const timestamps = (raw ? JSON.parse(raw) : []).filter(ts => now - ts < 60000);
+        timestamps.push(now);
+        localStorage.setItem(CLOUD_CALL_LOG_KEY, JSON.stringify(timestamps));
+      } catch (e) {}
+    }
+
+    function checkFreeTierCapacity(manualRetry) {
+      if (!isCloudQuotaExceeded()) {
+        const overlay = document.getElementById('free-tier-guard-overlay');
+        if (overlay) {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }
+        if (guardTimerId) {
+          clearInterval(guardTimerId);
+          guardTimerId = null;
+        }
+        if (manualRetry) pullFromCloudSync(false);
+      }
+    }
+
+    function activateFreeTierGuard(seconds = 30) {
+      const overlay = document.getElementById('free-tier-guard-overlay');
+      const countdownEl = document.getElementById('guard-countdown');
+      if (!overlay) return;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      let remaining = seconds;
+      if (countdownEl) countdownEl.textContent = `${remaining}s`;
+      if (guardTimerId) clearInterval(guardTimerId);
+      guardTimerId = setInterval(() => {
+        remaining -= 1;
+        if (countdownEl) countdownEl.textContent = `${Math.max(0, remaining)}s`;
+        if (remaining <= 0) {
+          checkFreeTierCapacity(false);
+        }
+      }, 1000);
+    }
+
+    // ==========================================
+    // INITIAL COMMUNITY DATASET FOR SWAT VALLEY
+    // ==========================================
+    const BLOOD_GROUPS = ['ALL', 'A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+    const COOLDOWN_DAYS = 90;
+    const SOS_EXPIRY_HOURS = 24;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    let selectedBloodGroup = 'ALL';
+    let currentModalPhone = '';
+    let currentModalDonorId = null;
+    let deferredInstallPrompt = null;
+
+    function getDonorCooldownState(donor) {
+      if (donor.lastDonatedAt) {
+        const elapsedDays = Math.floor((Date.now() - donor.lastDonatedAt) / DAY_MS);
+        const remainingDays = COOLDOWN_DAYS - elapsedDays;
+        if (remainingDays > 0) {
+          return { isAvailable: false, remainingDays };
+        }
+        donor.available = true;
+        donor.lastDonatedAt = null;
+        return { isAvailable: true, remainingDays: 0 };
+      }
+      return { isAvailable: Boolean(donor.available), remainingDays: 0 };
+    }
+
+    const DEFAULT_DONORS = [
+      { id: 1, name: 'Zeeshan Khan', bloodGroup: 'O+', phone: '0345-9421810', area: 'Saidu Sharif', locality: 'Near Saidu Teaching Hospital', age: 26, available: true, lastDonatedAt: null, lastActiveLabel: 'Active today', donationsCount: 5 },
+      { id: 2, name: 'Dr. Kamran Yousafzai', bloodGroup: 'O-', phone: '0300-8532914', area: 'Mingora', locality: 'Gulkada No. 2', age: 31, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 8 },
+      { id: 3, name: 'Bilal Ahmad', bloodGroup: 'B+', phone: '0312-9087654', area: 'Kabal', locality: 'Kanju Township', age: 24, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 3 },
+      { id: 4, name: 'Sajjad Ali Shah', bloodGroup: 'A+', phone: '0333-9451120', area: 'Matta', locality: 'Matta Bazaar / Sambat', age: 29, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this month', donationsCount: 6 },
+      { id: 5, name: 'Fawad Ullah', bloodGroup: 'AB+', phone: '0346-9812345', area: 'Khwazakhela', locality: 'Shin / Khwazakhela Chowk', age: 27, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 4 },
+      { id: 6, name: 'Haris Mahmood', bloodGroup: 'A-', phone: '0301-5567890', area: 'Mingora', locality: 'Rahimabad', age: 23, available: true, lastDonatedAt: null, lastActiveLabel: 'Active today', donationsCount: 2 },
+      { id: 7, name: 'Irfan Ullah', bloodGroup: 'B-', phone: '0344-9112233', area: 'Barikot', locality: 'Ghalegay / Barikot', age: 34, available: false, lastDonatedAt: Date.now() - (22 * DAY_MS), lastActiveLabel: 'Donated 22d ago', donationsCount: 9 },
+      { id: 8, name: 'Tariq Aziz', bloodGroup: 'O+', phone: '0315-9988776', area: 'Charbagh', locality: 'Manglawar / Charbagh', age: 28, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this month', donationsCount: 4 },
+      { id: 9, name: 'Usman Ghani', bloodGroup: 'AB-', phone: '0342-9001122', area: 'Bahrain & Kalam', locality: 'Madyan / Bahrain', age: 30, available: true, lastDonatedAt: null, lastActiveLabel: 'Active this week', donationsCount: 5 }
+    ];
+
+    const DEFAULT_SOS = [
+      { id: 101, patient: 'Attendant: Naeem Khan', bloodGroup: 'O-', units: 2, hospital: 'Saidu Group of Teaching Hospitals (SGTH)', phone: '0345-9011223', note: 'Emergency trauma surgery in Casualty Ward. Needed within 1 hour.', createdAt: Date.now() - (12 * 60 * 1000) },
+      { id: 102, patient: 'Attendant: Zubair Ahmad', bloodGroup: 'B+', units: 1, hospital: 'Swat Medical Complex, Mingora', phone: '0302-8877665', note: 'Thalassemia patient regular transfusion support.', createdAt: Date.now() - (38 * 60 * 1000) },
+      { id: 103, patient: 'Attendant: Waqar Ali', bloodGroup: 'A+', units: 2, hospital: 'THQ Hospital Matta', phone: '0313-9543210', note: 'Urgent C-section delivery requirement.', createdAt: Date.now() - (65 * 60 * 1000) }
+    ];
+
+    const DEFAULT_WA_GROUPS = [
+      { id: 201, name: 'Swat Emergency Blood Donors Network', area: 'Mingora & Saidu Sharif', inviteLink: '', adminPhone: '0345-9421810', note: '24/7 response team covering SGTH Saidu Sharif & Swat Medical Complex.' },
+      { id: 202, name: 'Kabal & Kanju Youth Blood Volunteers', area: 'Kabal', inviteLink: '', adminPhone: '0312-9087654', note: 'Serving THQ Hospital Kabal, Kanju Township, and surrounding villages.' },
+      { id: 203, name: 'Upper Swat Blood Aid (Matta & Khwazakhela)', area: 'Matta & Khwazakhela', inviteLink: '', adminPhone: '0333-9451120', note: 'Coordinating urgent blood donations for THQ Matta, Khwazakhela & Bahrain.' }
+    ];
+
+    const DEFAULT_SOCIAL_THANKS = [
+      { id: 301, name: 'Swat Blood Donors & Volunteers', role: 'Community & Social Pages', note: 'Thank you to all volunteer blood donors and social pages in Swat helping patients in urgent need.' },
+      { id: 302, name: 'Hospital & Rescue Helpers', role: 'Emergency Support', note: 'Heartfelt thanks to everyone guiding families and supporting humanity during medical emergencies.' }
+    ];
+
+    let donors = loadSavedData('swat_lifesaver_donors_v1', DEFAULT_DONORS);
+    let sosRequests = loadSavedData('swat_lifesaver_sos_v1', DEFAULT_SOS);
+    let waGroups = loadSavedData('swat_lifesaver_wagroups_v1', DEFAULT_WA_GROUPS);
+    let socialThanks = loadSavedData('swat_lifesaver_thanks_v1', DEFAULT_SOCIAL_THANKS);
+
+    function loadSavedData(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...fallback];
+      } catch (e) {
+        return [...fallback];
+      }
+    }
+
+    function persistAppData() {
+      try {
+        localStorage.setItem('swat_lifesaver_donors_v1', JSON.stringify(donors));
+        localStorage.setItem('swat_lifesaver_sos_v1', JSON.stringify(sosRequests));
+        localStorage.setItem('swat_lifesaver_wagroups_v1', JSON.stringify(waGroups));
+        localStorage.setItem('swat_lifesaver_thanks_v1', JSON.stringify(socialThanks));
+      } catch (e) {}
+      pushToCloudSync();
     }
 
     // ==========================================
