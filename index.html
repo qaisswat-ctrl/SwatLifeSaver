@@ -1240,6 +1240,31 @@
     // No pre-loaded demo donors: only real registered donors appear
     const DEFAULT_DONORS = [];
 
+    const DEMO_DONOR_PHONES = new Set([
+      '03459421810',
+      '03008532914',
+      '03129087654',
+      '03339451120',
+      '03469812345',
+      '03015567890',
+      '03449112233',
+      '03159988776',
+      '03429001122'
+    ]);
+
+    function stripDemoDonors(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter(donor => {
+        if (!donor) return false;
+        const phoneKey = normalizePhoneKey(donor.phone || '');
+        if (DEMO_DONOR_PHONES.has(phoneKey)) return false;
+        if (typeof donor.id === 'number' && donor.id >= 1 && donor.id <= 9 && phoneKey.length === 11 && phoneKey.startsWith('03')) {
+          return false;
+        }
+        return true;
+      });
+    }
+
     const DEFAULT_SOS = [
       { id: 101, patient: 'Attendant: Naeem Khan', bloodGroup: 'O-', units: 2, hospital: 'Saidu Group of Teaching Hospitals (SGTH)', phone: '0345-9011223', note: 'Emergency trauma surgery in Casualty Ward. Needed within 1 hour.', createdAt: Date.now() - (12 * 60 * 1000) },
       { id: 102, patient: 'Attendant: Zubair Ahmad', bloodGroup: 'B+', units: 1, hospital: 'Swat Medical Complex, Mingora', phone: '0302-8877665', note: 'Thalassemia patient regular transfusion support.', createdAt: Date.now() - (38 * 60 * 1000) },
@@ -1257,7 +1282,7 @@
       { id: 302, name: 'Hospital & Rescue Helpers', role: 'Emergency Support', note: 'Heartfelt thanks to everyone guiding families and supporting humanity during medical emergencies.' }
     ];
 
-    let donors = loadSavedData('swat_lifesaver_donors_v1', DEFAULT_DONORS);
+    let donors = stripDemoDonors(loadSavedData('swat_lifesaver_donors_v1', DEFAULT_DONORS));
     let sosRequests = loadSavedData('swat_lifesaver_sos_v1', DEFAULT_SOS);
     let waGroups = loadSavedData('swat_lifesaver_wagroups_v1', DEFAULT_WA_GROUPS);
     let socialThanks = loadSavedData('swat_lifesaver_thanks_v1', DEFAULT_SOCIAL_THANKS);
@@ -1286,7 +1311,7 @@
     // AUTOMATIC VALLEY-WIDE CLOUD SYNC (SUPABASE)
     // ==========================================
     const BUILTIN_SUPABASE_URL = 'https://qtyrcyyrqedfoetwyogn.supabase.co';
-    const BUILTIN_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0eXJjeXlycWVkZm9ldHd5b2duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODAzOTAsImV4cCI6MjExMjY1NjM5MH0.rPy8dFXiItrsf4wHIjDx4Ca2r6a4h35WMV20sz74Qpo';
+    const BUILTIN_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0eXJjeXlycWVkZm9ldHd5b2duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM3Mjk3MDIsImV4cCI6MjA4OTMwNTcwMn0.J88f-u3O_K2Y0tO7uM4V-a2a0bS1dK5uS5sL7vM9xZ0';
 
     function getCloudConfig() {
       try {
@@ -1333,8 +1358,8 @@
         updateSyncStatusIndicator(true);
         if (rows && rows.length > 0 && rows[0].payload) {
           const remote = rows[0].payload;
-          // Use cloud payload directly so deletions/updates sync cleanly across mobile & PC
-          if (Array.isArray(remote.donors)) donors = remote.donors;
+          // Strip legacy demo donors and sync clean cloud records across mobile & PC
+          if (Array.isArray(remote.donors)) donors = stripDemoDonors(remote.donors);
           if (Array.isArray(remote.sosRequests)) sosRequests = remote.sosRequests;
           if (Array.isArray(remote.waGroups)) waGroups = remote.waGroups;
           if (Array.isArray(remote.socialThanks)) socialThanks = remote.socialThanks;
@@ -1658,6 +1683,14 @@
                   <span class="w-1.5 h-1.5 rounded-full ${cooldownState.isAvailable ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
                   <span>${statusText}</span>
                 </button>
+                <button
+                  type="button"
+                  onclick="removeDonorEntry(${donor.id})"
+                  title="${currentLang === 'ur' ? 'ڈونر حذف کریں' : 'Remove donor'}"
+                  class="w-7 h-7 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition cursor-pointer shrink-0"
+                >
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
               </div>
 
               <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
@@ -1870,6 +1903,20 @@
         donor.available
           ? `${donor.name} is now marked Ready to Donate.`
           : `${donor.name} placed in automatic 90-day recovery cooldown.`,
+        'info'
+      );
+    }
+
+    function removeDonorEntry(donorId) {
+      const target = donors.find(d => d.id === donorId);
+      donors = donors.filter(d => d.id !== donorId);
+      persistAppData();
+      updateStats();
+      renderDonors();
+      showToast(
+        currentLang === 'ur'
+          ? `${target ? target.name : 'ڈونر'} فہرست سے حذف کر دیا گیا۔`
+          : `Removed ${target ? target.name : 'donor'} from directory.`,
         'info'
       );
     }
